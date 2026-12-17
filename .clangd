@@ -1,0 +1,7 @@
+CompileFlags:
+  Add:
+    - --target=riscv32-unknown-elf
+    - -march=rv32imac
+    - -mabi=ilp32
+    - -ffreestanding
+    - -I/home/ku_he/mypc
