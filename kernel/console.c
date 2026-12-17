@@ -1,23 +1,8 @@
-#include "include/uart.h"
-#include "include/platform.h"
+/**
+ * @brief Handles kernel text output
+ */
 
-void uart_putc(char c) {
-  /* get a pointer to the uart base */
-  volatile unsigned char *uart_base =
-      (volatile unsigned char *)BOARD_UART0_BASE;
-
-  /* the transmitter address is the base address */
-  volatile unsigned char *uart_tx = uart_base;
-
-  /* get a pointer to the lsr */
-  volatile unsigned char *lsr =
-      (volatile unsigned char *)(BOARD_UART0_BASE + UART_LSR_OFFSET);
-
-  while ((*lsr & UART_LSR_THRE_BITMASK) == 0) {
-  }
-  /* put a byte inside it*/
-  *uart_tx = c;
-}
+#include "drivers/uart.h"
 
 /* prints a string */
 void printk(const char *str) {
@@ -39,8 +24,7 @@ void print_hex(unsigned long value) {
    * so 0x 1234 5678 90AB CDEF after shifting 60 bits will be
    *    0x                   1
    */
-  int shift;
-  for (shift = 28; shift >= 0; shift -= 4) {
+  for (int shift = 60; shift >= 0; shift -= 4) {
     /* push the hex */
     unsigned long digit = value >> shift;
     /* only preserve the last char */
@@ -48,6 +32,4 @@ void print_hex(unsigned long value) {
     /* use it to lookup the digits table */
     uart_putc(digits[digit]);
   }
-
-  printk("\n");
 }

@@ -1,0 +1,29 @@
+[
+  {
+    "arguments": [
+      "/usr/bin/riscv64-unknown-elf-gcc",
+      "-I.",
+      "-march=rv64imac_zicsr",
+      "-mabi=lp64",
+      "-mcmodel=medany",
+      "-mno-relax",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-std=gnu11",
+      "-Og",
+      "-g",
+      "-fno-omit-frame-pointer",
+      "-ffreestanding",
+      "-fno-stack-protector",
+      "-fno-pie",
+      "-c",
+      "-o",
+      "build/kernel/start.c.o",
+      "kernel/start.c"
+    ],
+    "directory": "/home/ku_he/custom-os",
+    "file": "/home/ku_he/custom-os/kernel/start.c",
+    "output": "/home/ku_he/custom-os/build/kernel/start.c.o"
+  }
+]

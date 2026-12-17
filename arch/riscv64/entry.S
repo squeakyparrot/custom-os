@@ -24,26 +24,18 @@ clear_bss_loop:
   addi t0, t0, 1
   j clear_bss_loop
 
-
 bss_done:
   /* before entering the kernel, define the trap handler */
   la t0, trap_entry
   /* put the address of trap entry into mtvec */
   csrw mtvec, t0
+  /* go to start() in start.c */
+  call start
 
+/* in case start accidentally returns we don't execute whatevers next */
+spin:
+  j spin
 
-  call kernel_main
-  # Although the function does not return, it is good practice
-  # to trap a return of the function
-  # csrrw x0, cycle, x0 # Attempt to write to the csr, that will cause illegal insturction.
-
-.balign 4
-
-trap_entry:
-  /* pass the mcause and mepc to the function as args */
-  csrr a0, mcause
-  csrr a1, mepc
-  call trap_handler
 
 /* Switch section to bss */
 .section .bss

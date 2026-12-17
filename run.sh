@@ -6,12 +6,12 @@ args=(
   # Amount of RAM
   -m 128M
   # Number of Logical CPU (hart)
-  -smp 4
+  -smp 1
   # use terminal, no graphics display
   -nographic
   # Don't load default opensbi firmware
   -bios none
   # Load our kernel
-  -kernel kernel.elf
+  -kernel build/kernel.elf
 )
-qemu-system-riscv32 "${args[@]}"
+qemu-system-riscv64 "${args[@]}"

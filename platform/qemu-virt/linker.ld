@@ -8,9 +8,6 @@ SECTIONS
      * order of the output sections here. */
     . = 0x80000000;
 
-    /* symbols and commands can be defined outside sections */
-    banana = .;
-
     /* create an -->> output section <<-- called .text
      * put the contents of the section named .text.boot inside */
     .text : {

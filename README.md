@@ -1,3 +1,26 @@
+## Knowledge Ownership
+``arch/`` contains architecture specific controls to the cpu
+``platform/`` contains parameters of the hardware board (in this case qemu virt)
+``drivers/`` contains hardware drivers
+``kernel/`` contains the os behaviour
+
+## Setup LSP
+Use Bear
+```
+bear -- make
+```
+That will generate the compile commands json.
+
+## To build
+```
+make
+```
+
+## To run
+```
+./run.sh
+```
+
 ## To exit the program
 Press Ctrl-A then x to exit.
 
