@@ -13,6 +13,7 @@ _start:
   /* load bss boundaries */
   la t0, __bss_start
   la t1, __bss_end
+
 clear_bss_loop:
   /* have we reached the end? */
   beq t0, t1, bss_done

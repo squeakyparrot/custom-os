@@ -1,4 +1,4 @@
-/* include/uart.h */
+
 #ifndef H_DRIVERS_UART_H_
 #define H_DRIVERS_UART_H_
 

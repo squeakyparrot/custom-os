@@ -32,7 +32,7 @@ trap_entry:
   /* pass the mcause and mepc to the function as args */
   csrr a0, mcause
   csrr a1, mepc
-  call trap_handler
+  call kerneltrap
 
   /* restore all the regs */
   ld ra, 0(sp)

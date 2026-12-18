@@ -15,9 +15,10 @@ OBJDUMP = $(TOOLPREFIX)objdump
 
 # Codebase structure
 BUILD_DIR := build
-SRC_DIRS := arch drivers kernel platform
-LDSCRIPT := platform/qemu-virt/linker.ld
-EXEC := kernel.elf
+SRC_DIRS 	:= arch drivers kernel platform
+LDSCRIPT 	:= platform/qemu-virt/linker.ld
+EXEC 			:= kernel.elf
+DMP 			:= kernel.dmp
 
 # Source directories
 SRCS := $(shell find $(SRC_DIRS) -name "*.c" -or -name "*.S")
@@ -56,12 +57,15 @@ ASFLAGS += -g # debugging info
 LDFLAGS := -T $(LDSCRIPT) # custom linkerscript.
 LDFLAGS += --no-relax
 
+# Objdump
+DUMPFLAGS := -d # disassemble
+
 # TARGETS ///////////////////////////////////////////////////////
 
 # To make build/kernel.elf we need all the compiled .o files
 # Note: the ld script itself should be a prereq because LDFLAGS depend on it
 $(BUILD_DIR)/$(EXEC): $(OBJS) $(LDSCRIPT)
-	$(LD) $(LDFLAGS) $(OBJS) -o $(BUILD_DIR)/$(EXEC)
+	$(LD) $(LDFLAGS) $(OBJS) -o $(EXEC)
 
 # To make the .o files from source we need the .c file.
 $(BUILD_DIR)/%.c.o: %.c
@@ -73,7 +77,13 @@ $(BUILD_DIR)/%.S.o: %.S
 	mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(ASFLAGS) -c $< -o $@
 
-.PHONY: clean
+# ACTIONS ///////////////////////////////////////////////////////
+
+.PHONY: clean dump
+
+dump: $(EXEC)
+	$(OBJDUMP) $(DUMPFLAGS) $(EXEC) > $(BUILD_DIR)/$(DMP)
+
 clean:
 	rm -rf -- "$(BUILD_DIR)"
 

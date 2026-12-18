@@ -1,11 +1,10 @@
 
-/* Put the address of _start into the elf headers */
+OUTPUT_ARCH( "riscv" )
 ENTRY(_start)
 
 SECTIONS
 {
-    /* The order in memory of your program is determined by the 
-     * order of the output sections here. */
+    /* Start of RAM */
     . = 0x80000000;
 
     /* create an -->> output section <<-- called .text

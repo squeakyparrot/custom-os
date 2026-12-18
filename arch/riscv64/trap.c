@@ -1,6 +1,7 @@
 #include "kernel/console.h"
+#include <stdint.h>
 
-void trap_handler(unsigned long cause, unsigned long epc) {
+void kerneltrap(uint64_t cause, uint64_t epc) {
   printk("Unhandled Trap!\n");
 
   printk("mcause = ");
@@ -12,6 +13,8 @@ void trap_handler(unsigned long cause, unsigned long epc) {
   printk("\n");
 
   while (1) {
-    __asm__ volatile("wfi");
+    asm volatile("wfi");
   }
 }
+
+void clockintr() { /* TODO */ }

@@ -3,6 +3,7 @@
  */
 
 #include "drivers/uart.h"
+#include <stdint.h>
 
 /* prints a string */
 void printk(const char *str) {
@@ -14,7 +15,7 @@ void printk(const char *str) {
 }
 
 /* prints a hex number */
-void print_hex(unsigned long value) {
+void print_hex(uint64_t value) {
   const char *digits = "0123456789ABCDEF";
 
   printk("0x");
@@ -26,7 +27,7 @@ void print_hex(unsigned long value) {
    */
   for (int shift = 60; shift >= 0; shift -= 4) {
     /* push the hex */
-    unsigned long digit = value >> shift;
+    uint64_t digit = value >> shift;
     /* only preserve the last char */
     digit &= 0xfUL;
     /* use it to lookup the digits table */
