@@ -2,4 +2,6 @@
 build/**
 
 # Environment
+build/**
+qemu/**
 compile_commands.json
