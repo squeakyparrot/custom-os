@@ -3,6 +3,9 @@
 # All the riscv specific gcc flags are here
 # https://gcc.gnu.org/onlinedocs/gcc/RISC-V-Options.html
 
+# Set default target
+.DEFAULT_GOAL := all
+
 # Hardware
 QEMU = qemu-system-riscv64
 
@@ -16,6 +19,9 @@ OBJDUMP = $(TOOLPREFIX)objdump
 # Codebase structure
 BUILD_DIR := build
 SRC_DIRS 	:= arch drivers kernel platform
+# Directory for QEMU logs
+LOGS_DIR  := logs
+LOGFILE   := kernel.log
 LDSCRIPT 	:= platform/qemu-virt/linker.ld
 EXEC 			:= kernel.elf
 DMP 			:= kernel.dmp
@@ -32,7 +38,8 @@ OBJS := $(SRCS:%=$(BUILD_DIR)/%.o)
 # Architecture
 ARCHFLAGS := -march=rv64imac_zicsr # rv64 with the csr extension
 ARCHFLAGS += -mabi=lp64
-ARCHFLAGS += -mcmodel=medany # code & data must reside within +-2GB anywehre in memory, allows use of auipc etc
+ARCHFLAGS += -mcmodel=medany # code & data must reside within +-2GB anywhere 
+                             # in memory, allows use of auipc etc
 ARCHFLAGS += -mno-relax # do linker relaxation
 
 # Preprocessor
@@ -63,6 +70,8 @@ QEMUFLAGS += -m 128M # Amount of RAM
 QEMUFLAGS += -smp 1 # Number of Logical CPUs (harts)
 QEMUFLAGS += -nographic # use terminal, no graphics display
 QEMUFLAGS += -bios none # Don't load default opensbi firmware
+QEMUFLAGS += -d int -D $(LOGS_DIR)/$(LOGFILE) # show interrupt logs in tracing.
+                    # For all possible traces see qemu-system-riscv64 -d help
 QEMUFLAGS += -kernel $(BUILD_DIR)/$(EXEC)
 
 # Objdump
@@ -70,10 +79,19 @@ DUMPFLAGS := -d # disassemble
 
 # TARGETS ///////////////////////////////////////////////////////
 
+# Dependency chain:
+# kernel.dmp -> kernel.elf -> foo.c.o/bar.S.o -> foo.c/bar.s
+.PHONY: all
+all: $(BUILD_DIR)/$(DMP)
+
+# To make the dump file
+$(BUILD_DIR)/$(DMP): $(BUILD_DIR)/$(EXEC)
+	$(OBJDUMP) $(DUMPFLAGS) $(BUILD_DIR)/$(EXEC) > $(BUILD_DIR)/$(DMP)
+
 # To make build/kernel.elf we need all the compiled .o files
 # Note: the ld script itself should be a prereq because LDFLAGS depend on it
 $(BUILD_DIR)/$(EXEC): $(OBJS) $(LDSCRIPT)
-	$(LD) $(LDFLAGS) $(OBJS) -o $(EXEC)
+	$(LD) $(LDFLAGS) $(OBJS) -o $(BUILD_DIR)/$(EXEC)
 
 # To make the .o files from source we need the .c file.
 $(BUILD_DIR)/%.c.o: %.c
@@ -85,15 +103,14 @@ $(BUILD_DIR)/%.S.o: %.S
 	mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(ASFLAGS) -c $< -o $@
 
+
 # ACTIONS ///////////////////////////////////////////////////////
 
-.PHONY: clean dump run
+.PHONY: clean run
 
-run: $(EXEC)
+run: $(BUILD_DIR)/$(EXEC)
+	mkdir -p $(LOGS_DIR)
 	$(QEMU) $(QEMUFLAGS)
-
-dump: $(EXEC)
-	$(OBJDUMP) $(DUMPFLAGS) $(EXEC) > $(BUILD_DIR)/$(DMP)
 
 clean:
 	rm -rf -- "$(BUILD_DIR)"
