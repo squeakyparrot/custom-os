@@ -57,6 +57,14 @@ ASFLAGS += -g # debugging info
 LDFLAGS := -T $(LDSCRIPT) # custom linkerscript.
 LDFLAGS += --no-relax
 
+# Running in QEMU
+QEMUFLAGS := -machine virt # use the generic virt board
+QEMUFLAGS += -m 128M # Amount of RAM
+QEMUFLAGS += -smp 1 # Number of Logical CPUs (harts)
+QEMUFLAGS += -nographic # use terminal, no graphics display
+QEMUFLAGS += -bios none # Don't load default opensbi firmware
+QEMUFLAGS += -kernel $(BUILD_DIR)/$(EXEC)
+
 # Objdump
 DUMPFLAGS := -d # disassemble
 
@@ -79,7 +87,10 @@ $(BUILD_DIR)/%.S.o: %.S
 
 # ACTIONS ///////////////////////////////////////////////////////
 
-.PHONY: clean dump
+.PHONY: clean dump run
+
+run: $(EXEC)
+	$(QEMU) $(QEMUFLAGS)
 
 dump: $(EXEC)
 	$(OBJDUMP) $(DUMPFLAGS) $(EXEC) > $(BUILD_DIR)/$(DMP)

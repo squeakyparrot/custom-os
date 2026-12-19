@@ -18,7 +18,7 @@ make
 
 ## To run
 ```
-./run.sh
+make run
 ```
 
 ## To exit the program
