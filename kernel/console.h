@@ -5,5 +5,6 @@
 
 void printk(const char *);
 void print_hex(uint64_t);
+void panic();
 
 #endif /* H_KERNEL_CONSOLE_H_ */

@@ -13,9 +13,6 @@ void start(void) {
   /* enable the global interrupt bit for machine mode */
   w_mstatus(r_mstatus() | MSTATUS_MIE);
 
-  /* raise a breakpoint exeption */
-  asm volatile("ebreak");
-
   for (;;) {
     asm volatile("wfi");
   }

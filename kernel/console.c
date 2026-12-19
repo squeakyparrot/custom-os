@@ -2,6 +2,7 @@
  * @brief Handles kernel text output
  */
 
+#include "console.h"
 #include "drivers/uart.h"
 #include <stdint.h>
 
@@ -33,4 +34,10 @@ void print_hex(uint64_t value) {
     /* use it to lookup the digits table */
     uart_putc(digits[digit]);
   }
+}
+
+__attribute__((noreturn)) void panic() {
+  printk("Kernel Panic!");
+  for (;;)
+    asm volatile("wfi");
 }
