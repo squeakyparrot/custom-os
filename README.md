@@ -1,14 +1,9 @@
-> [!NOTE]
-> This repository contains **entirely handcrafted** code and documendation.
-> - NO unsupervised LLM generated code (vibe coding) was used.  
-> - LLMs including ChatGPT 6.3 Astra were involved in auditing and architectual recommendations. 
-
 <h1 align="center">CUSTOM-OS</h1>
 <p align="center">A minimal (to be Real-Time) bare metal kernel written in C</p>
 <p align="center">TODO insert kernel flow diagram</p>
 
-This is a bare-metal kernel argeting the QEMU RISC-V virt platform with the privilidged extension enabled.  
-The kernel supports 1 execution core and up to 8 independent execution contexts.
+This is a bare-metal kernel targeting the QEMU RISC-V virt platform with the privilege extension enabled.  
+The kernel plans to support 1 execution core and up to 8 independent execution contexts.
 
 ## DEMO
 At the current stage, a periodic interrupt of timer interrupts every **0.1s** is printed via UART onto the terminal:
@@ -19,14 +14,14 @@ Interrupt: Machine Timer
  ...
 ```
 
-## Documendation
+## Documentation
 
-#### Developer Documendation
+#### Developer Documentation
 | File | Contents |
 | :--- | :--- |
 | [getting-started](docs/getting-started.md) | Environment setup, Building, Running the project. 
 
-#### Design Documendation
+#### Design Documentation
 | File | Contents |
 | :--- | :--- |
 
@@ -46,3 +41,7 @@ As of 21 Dec 2026 the kernel is under heavy development. New items will be appen
 ## License
 Distributed under MIT. See [license](LICENSE).
 
+> [!NOTE]
+> This repository contains **entirely handcrafted** code and Documentation.
+> - NO unsupervised LLM generated code (vibe coding) was used.  
+> - LLMs including ChatGPT 6.3 Astra were involved in auditing and architectual recommendations. 
