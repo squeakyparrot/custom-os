@@ -198,9 +198,9 @@ __attribute__((noreturn)) void panic_impl(const char *reason, bool dumpargs) {
   /* disable all individual interrupt bits */
   w_mie(0UL);
 
-  printk("==========================================");
-  printk(" KERNEL PANIC!!!");
-  printk("==========================================");
+  printk("==========================================\n");
+  printk(" KERNEL PANIC!!!\n");
+  printk("==========================================\n");
   printk(" Reason    : %s\n", reason);
   printk(" Hart      : %ld\n", r_mhartid());
   if (dumpargs) {
@@ -209,7 +209,7 @@ __attribute__((noreturn)) void panic_impl(const char *reason, bool dumpargs) {
     printk(" mtval     : %ld\n", r_mtval());
     printk(" mstatus   : %lx\n", r_mstatus());
   }
-  printk("==========================================");
+  printk("==========================================\n");
 
   for (;;)
     asm volatile("wfi");
