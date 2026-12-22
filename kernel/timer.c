@@ -7,29 +7,34 @@
 #include "platform/qemu-virt/platform.h"
 #include <stdint.h>
 
-/* global tick counter from timer init */
-uint64_t timerticks = 0;
+/* global tick counter from timer init
+ * NOTE this is declared as volatile because the change itself is not
+ * observable to the compiler. This could be incremented at anytime if
+ * a timer interrupt is fired.  */
+static volatile uint64_t timerticks = 0;
 
+/* get the timer ticks count since timer init */
+uint64_t getticks() { return timerticks; }
+
+/* get the uptime since timer init derived from timer ticks count */
+uint64_t getuptime() { return timerticks * TIMER_INTERVAL / TIMEBASE_HZ; }
+
+/* increment tick count. If later multiple harts are in use, this should be
+ * protected by an atomic lock OR declared as an _Atomic type.
+ * for now since only 1 hart exists, protection is not required.
+ * roughly this operation should compile into
+ *  ld	  a5,0(a4)
+ *  addi	a5,a5,1
+ *  sd	  a5,0(a4)
+ * to be fair this is not atomic, but it does not really matter if you attempt
+ * to read between any of them because either represents a correct state.
+ * anyways its still a good practice to check if we are the main hart
+ * responsible for incrementing the global tick count. */
 void incrementtick() {
-  /* increment tick count. If later multiple harts are in use, this should be
-   * protected by an atomic lock OR declared as an _Atomic type.
-   * for now since only 1 hart exists, protection is not required.
-   * roughly this operation should compile into
-   *  ld	  a5,0(a4)
-   *  addi	a5,a5,1
-   *  sd	  a5,0(a4)
-   * to be fair this is nto atomic, but it does not really matter if you attempt
-   * to read between any of them because either represents a correct state.
-   * anyways its still a good practice to check if we are the main hart
-   * responsible for incrementing the global tick count. */
   if (r_mhartid() == 0) {
     timerticks++;
   }
 }
-
-uint64_t getticks() { return timerticks; }
-
-uint64_t getuptime() { return timerticks * TIMER_INTERVAL / TIMEBASE_HZ; }
 
 /* called by start.c */
 void timerinit() {
@@ -50,6 +55,4 @@ void timerarm() {
   timecmp += TIMER_INTERVAL;
   write64(timecmp, p_mtimecmp);
   incrementtick();
-
-  printk("%lu\n", getuptime());
 }
