@@ -3,8 +3,10 @@
  */
 
 #include "console.h"
+#include "arch/riscv64/riscv.h"
 #include "drivers/uart.h"
 #include <stdarg.h>
+#include <stdbool.h>
 #include <stdint.h>
 
 /* index this arr to turn an int into a char */
@@ -123,24 +125,30 @@ void printk(const char *fmt, ...) {
         printint(va_arg(args, int32_t), 10, 1);
       } else if (char0 == 'l' && char1 == 'd') {
         printint(va_arg(args, int64_t), 10, 1);
+        idx++;
       } else if (char0 == 'l' && char1 == 'l' && char2 == 'd') {
         printint(va_arg(args, int64_t), 10, 1);
+        idx += 2;
       }
       /* decimal unsigned */
       else if (char0 == 'u') {
         printint(va_arg(args, uint32_t), 10, 0);
       } else if (char0 == 'l' && char1 == 'u') {
         printint(va_arg(args, uint64_t), 10, 0);
+        idx++;
       } else if (char0 == 'l' && char1 == 'l' && char2 == 'u') {
         printint(va_arg(args, uint64_t), 10, 0);
+        idx += 2;
       }
       /* hexadecimal */
       else if (char0 == 'x') {
         printint(va_arg(args, uint32_t), 16, 0);
       } else if (char0 == 'l' && char1 == 'x') {
         printint(va_arg(args, uint64_t), 16, 0);
+        idx++;
       } else if (char0 == 'l' && char1 == 'l' && char2 == 'x') {
         printint(va_arg(args, uint64_t), 16, 0);
+        idx += 2;
       }
       /* others (%p, %c, %s, %%)*/
       /* pointer */
@@ -180,8 +188,32 @@ void printk(const char *fmt, ...) {
   va_end(args);
 }
 
-__attribute__((noreturn)) void panic() {
-  printk("Kernel Panic!");
+__attribute__((noreturn)) void panic_impl(const char *reason, bool dumpargs) {
+
+  /* disable all interrupts that will move the pc away from here. We should
+   * halt forever */
+  /* disable machine mode interrupt */
+  w_mstatus(r_mstatus() & ~MSTATUS_MIE);
+
+  /* disable all individual interrupt bits */
+  w_mie(0UL);
+
+  printk("==========================================");
+  printk(" KERNEL PANIC!!!");
+  printk("==========================================");
+  printk(" Reason    : %s\n", reason);
+  printk(" Hart      : %ld\n", r_mhartid());
+  if (dumpargs) {
+    printk(" mcause    : %lx\n", r_mcause());
+    printk(" mepc      : %lx\n", r_mepc());
+    printk(" mtval     : %ld\n", r_mtval());
+    printk(" mstatus   : %lx\n", r_mstatus());
+  }
+  printk("==========================================");
+
   for (;;)
     asm volatile("wfi");
 }
+
+void panic(const char *reason) { panic_impl(reason, false); }
+void exception_panic(const char *reason) { panic_impl(reason, true); }

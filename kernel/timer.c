@@ -2,9 +2,36 @@
 #include "kernel/timer.h"
 #include "arch/riscv64/io.h"
 #include "arch/riscv64/riscv.h"
+#include "kernel/console.h"
 #include "platform/qemu-virt/memmap.h"
+#include "platform/qemu-virt/platform.h"
 #include <stdint.h>
 
+/* global tick counter from timer init */
+uint64_t timerticks = 0;
+
+void incrementtick() {
+  /* increment tick count. If later multiple harts are in use, this should be
+   * protected by an atomic lock OR declared as an _Atomic type.
+   * for now since only 1 hart exists, protection is not required.
+   * roughly this operation should compile into
+   *  ld	  a5,0(a4)
+   *  addi	a5,a5,1
+   *  sd	  a5,0(a4)
+   * to be fair this is nto atomic, but it does not really matter if you attempt
+   * to read between any of them because either represents a correct state.
+   * anyways its still a good practice to check if we are the main hart
+   * responsible for incrementing the global tick count. */
+  if (r_mhartid() == 0) {
+    timerticks++;
+  }
+}
+
+uint64_t getticks() { return timerticks; }
+
+uint64_t getuptime() { return timerticks * TIMER_INTERVAL / TIMEBASE_HZ; }
+
+/* called by start.c */
 void timerinit() {
   uintptr_t p_mtimecmp = MTIMECMP(r_mhartid());
   uint64_t  now        = read64(MTIME);
@@ -12,6 +39,7 @@ void timerinit() {
   write64(now + TIMER_INTERVAL, p_mtimecmp);
 }
 
+/* called by trap.c. This function schedules the next timer interrupt. */
 void timerarm() {
   /* get the addr and value of the mtimecmp memmap reg for our hart */
   uintptr_t p_mtimecmp = MTIMECMP(r_mhartid());
@@ -21,4 +49,7 @@ void timerarm() {
    * and we will drift slower */
   timecmp += TIMER_INTERVAL;
   write64(timecmp, p_mtimecmp);
+  incrementtick();
+
+  printk("%lu\n", getuptime());
 }
