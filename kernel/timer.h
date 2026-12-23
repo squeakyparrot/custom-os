@@ -5,7 +5,10 @@
 #include "platform/qemu-virt/platform.h"
 #include <stdint.h>
 
-#define TIMER_INTERVAL (TIMEBASE_HZ / 10)
+/* The frequency of timer interrupts */
+#define TIMER_HZ (10UL)
+/* The interval between timer interrupts */
+#define TIMER_INTERVAL (TIMEBASE_HZ / TIMER_HZ)
 
 /* functions */
 void     timerinit();

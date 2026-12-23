@@ -16,8 +16,11 @@ static volatile uint64_t timerticks = 0;
 /* get the timer ticks count since timer init */
 uint64_t getticks() { return timerticks; }
 
-/* get the uptime since timer init derived from timer ticks count */
-uint64_t getuptime() { return timerticks * TIMER_INTERVAL / TIMEBASE_HZ; }
+/* get the uptime (seconds, floored) since timer init derived from timer ticks
+ * count
+ * NOTE caution regarding overflow if multiplication of 2 UL numebers are done
+ * here. timerticks can be as large as UINT64_MAX */
+uint64_t getuptime() { return timerticks / TIMER_HZ; }
 
 /* increment tick count. If later multiple harts are in use, this should be
  * protected by an atomic lock OR declared as an _Atomic type.
