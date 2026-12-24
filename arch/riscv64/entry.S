@@ -9,8 +9,8 @@
 .globl _start 
 /* label at current address */
 _start: 
-  /* init stack pointer */
-  la sp, stack_end
+  /* init stack pointer to the kernel stack high address */
+  la sp, kernel_stack_end
 
   /* == clear bss == */
   /* load bss boundaries */
@@ -45,16 +45,24 @@ spin:
 .section .bss
 /* align start of stack before creating stack */
 .balign STACK_ALIGNMENT_BYTE
-/* Add a symbol as the start of the stack */
-.globl stack_start
-stack_start:
-  /* Add STACK_DEPTH_TOTAL bytes of nothing
+
+/* mark stack region for all tasks combined*/
+.globl tasks_stack_start
+tasks_stack_start:
+  /* Add STACK_SIZE_ALL_TASKS bytes of nothing
    * in reality think of this space as a giant array of uint64_t elements
    * although the numerical value of stack depth here is in bytes. */
-  .space STACK_DEPTH_TOTAL
-/* Add a symbol at the current location as the end of the stack. */
-.globl stack_end
-stack_end:
+  .space STACK_SIZE_ALL_TASKS
+.globl tasks_stack_end
+tasks_stack_end:
+
+/* mark kernel stack region */
+.globl kernel_stack_start
+kernel_stack_start:
+  .space STACK_SIZE_KERNEL
+.globl kernel_stack_end
+kernel_stack_end:
+
 /* NOTE: see linkerscript __bss_start labels. These are exactly the same. 
  *The linker knows this is in bss, so it naturally knows where stack_bottom
  *and stack_top's address is in the final program */
