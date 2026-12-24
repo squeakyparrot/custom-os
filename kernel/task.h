@@ -3,12 +3,15 @@
 #define H_KERNEL_TASK_H_
 
 /* constants */
-/* TODO move this to a scheduler header */
 #define MAX_TASKS (8)
 
 #ifndef __ASSEMBLER__
 
 #include <stdint.h>
+
+/* function pointer type to the contents of the task to be run. 
+ * this follows the freertos standard fuction format. */
+typedef void (*taskfunction_t)(void *args);
 
 /* structs */
 
@@ -31,7 +34,7 @@ typedef struct {
    *       low address
    *
    * pointer to the top of stack (sp) that has volatile memory,
-   * accessed every 64bits (= XLEN， 8 bytes) such that we could write
+   * accessed every 64bits (comes from XLEN， 8 bytes) such that we could write
    * e.g. stack_top--; that will move it by 64bits.
    * this follows FreeRTOS's approach.
    * note this does NOT mean we are manipulating sp. stack_top is NOT backed
@@ -48,6 +51,9 @@ typedef struct {
   int32_t priority;
   int32_t state;
 } tcb_t;
+
+/* pointer type to a Task Control Block */
+typedef tcb_t *tcb_handle_t;
 
 #endif /* __ASSEMBLER */
 

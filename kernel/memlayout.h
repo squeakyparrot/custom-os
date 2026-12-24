@@ -9,8 +9,8 @@
 
 #include "kernel/task.h"
 
-/* PER STACK stack size in bytes. Each task has their own stack
- * plus the scheduler / kernel code also has its own stack.
+/* PER STACK stack size in BYTES (unlike FreeRTOS). Each task has their own 
+ * stack plus the scheduler / kernel code also has its own stack.
  * WARNING this number MUST be a multiple of 16 bytes, as the stack pointer
  * of the entire program is allocated as a contiguous block and sp has to be
  * 16 byte aligned. */

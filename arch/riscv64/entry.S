@@ -10,7 +10,7 @@
 /* label at current address */
 _start: 
   /* init stack pointer */
-  la sp, stack_top
+  la sp, stack_end
 
   /* == clear bss == */
   /* load bss boundaries */
@@ -45,12 +45,14 @@ spin:
 .section .bss
 /* align start of stack before creating stack */
 .balign STACK_ALIGNMENT_BYTE
-/* Add a symbol at the CURRENT LOCATION (current offset) called stack_bottom */
-stack_bottom:
-  /* Advance the offset by STACK_DEPTH_TOTAL bytes */
+/* Add a symbol as the start of the stack */
+.globl stack_start
+stack_start:
+  /* Add STACK_DEPTH_TOTAL bytes of nothing*/
   .space STACK_DEPTH_TOTAL
-/* Add a symbol at the current location as the top of the stack. */
-stack_top:
+/* Add a symbol at the current location as the end of the stack. */
+.globl stack_end
+stack_end:
 /* NOTE: see linkerscript __bss_start labels. These are exactly the same. 
  *The linker knows this is in bss, so it naturally knows where stack_bottom
  *and stack_top's address is in the final program */
