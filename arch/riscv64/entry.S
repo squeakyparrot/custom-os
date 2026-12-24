@@ -48,7 +48,9 @@ spin:
 /* Add a symbol as the start of the stack */
 .globl stack_start
 stack_start:
-  /* Add STACK_DEPTH_TOTAL bytes of nothing*/
+  /* Add STACK_DEPTH_TOTAL bytes of nothing
+   * in reality think of this space as a giant array of uint64_t elements
+   * although the numerical value of stack depth here is in bytes. */
   .space STACK_DEPTH_TOTAL
 /* Add a symbol at the current location as the end of the stack. */
 .globl stack_end
