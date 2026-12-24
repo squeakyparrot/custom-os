@@ -2,13 +2,14 @@
 #ifndef H_KERNEL_TASK_H_
 #define H_KERNEL_TASK_H_
 
-#include <stdint.h>
-
 /* constants */
 /* TODO move this to a scheduler header */
 #define MAX_TASKS (8)
 
 #ifndef __ASSEMBLER__
+
+#include <stdint.h>
+
 /* structs */
 
 /* Task Control Block*/
