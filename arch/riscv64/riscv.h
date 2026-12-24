@@ -6,12 +6,15 @@
 
 #ifndef H_ARCH_RISCV64_RISCV_H_
 #define H_ARCH_RISCV64_RISCV_H_
-#ifndef __ASSEMBLER__
 
 #include <stdint.h>
 
-/* CSR WRAPPERS /////////////////////////////////////////////////////// */
+/* stack pointer shall be aligned to a 128-bit boundary (ABI 2.1.1) */
+#define STACK_ALIGNMENT_BYTE (16)
 
+#ifndef __ASSEMBLER__
+
+/* CSR WRAPPERS /////////////////////////////////////////////////////// */
 /* hard (core) id */
 static inline uint64_t r_mhartid() {
   uint64_t buffer;

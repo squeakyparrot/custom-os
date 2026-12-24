@@ -11,9 +11,12 @@
 #define TIMER_INTERVAL (TIMEBASE_HZ / TIMER_HZ)
 
 /* functions */
+#ifndef __ASSEMBLER__
+
 void     timerinit();
 void     timerarm();
 uint64_t getticks();
 uint64_t getuptime();
 
+#endif /* __ASSEMBLER__ */
 #endif /* H_KERNEL_TIMER_H_ */

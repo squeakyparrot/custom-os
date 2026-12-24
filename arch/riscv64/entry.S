@@ -1,4 +1,6 @@
 
+#include "arch/riscv64/riscv.h"
+#include "platform/qemu-virt/platform.h"
 
 /* Switch section to .text.boot */
 .section .text.boot
@@ -40,15 +42,14 @@ spin:
 
 /* Switch section to bss */
 .section .bss
-# Align stack at 16 byte boundary
-.balign 16
-# Add a symbol at the CURRENT LOCATION (current offset) called stack_bottom
+/* align start of stack before creating stack */
+.balign STACK_ALIGNMENT_BYTE
+/* Add a symbol at the CURRENT LOCATION (current offset) called stack_bottom */
 stack_bottom:
-  # Advance the offset by 16384 bytes
-  .space 16384
-# Add a symbol at the current location as the top of the stack.
+  /* Advance the offset by STACK_DEPTH_TOTAL bytes */
+  .space STACK_DEPTH_TOTAL
+/* Add a symbol at the current location as the top of the stack. */
 stack_top:
-# NOTE: see linkerscript __bss_start labels. These are exactly the same. 
-# The linker knows this is in bss, so it naturally knows where stack_bottom
-# and stack_top's address is in the final program
-
+/* NOTE: see linkerscript __bss_start labels. These are exactly the same. 
+ *The linker knows this is in bss, so it naturally knows where stack_bottom
+ *and stack_top's address is in the final program */
