@@ -12,8 +12,17 @@ static uint8_t task_slots_used = 0;
 
 /* the label from entry.S which marks the address of the bottom (end) of the
  * stack.
- * declaring as an array trick is from ld manual 3.5.5 */
-extern uint64_t tasks_stack_end[];
+ * declaring as an array trick is from ld manual 3.5.5
+ * https://sourceware.org/binutils/docs/ld/Source-Code-Reference.html
+ * when we reference the symbol tasks_stack_high itself in code,
+ * the array decays into a pointer and it gives you the address.
+ *
+ * NOTE: technically declaring this as
+ *      extern char foo
+ * (telling the compiler to interpret the bytes at foo as a char) and taking
+ * the address using &foo works as well, but once you start doing pointer
+ * arithmetic (eg. char *p = &foo; p += 100) it becomes undefined behaviour. */
+extern char tasks_stack_high[];
 
 /* inspired by FreeRTOS prvCreateStaticTask
  * However, unlike FreeRTOS, our stack is already statically allocated on boot
@@ -36,28 +45,37 @@ tcb_handle_t task_create(taskfunction_t taskfunction, int32_t priority) {
    * flipping it will give
    *   ~task_slots_used = 11111000
    * therefore counting trailing zeros will give 3 (trailing means zeros on the
-   * right) and we know the next available task is at slot 4 */
-  uint32_t empty_slot_idx = __builtin_ctz(task_slots_free);
+   * right) and we know the next available task is at slot 3 (starts from 0) */
+  uint32_t taskid = __builtin_ctz(task_slots_free);
 
   /* grab a ptr to the tcb struct belonging to the empty slot */
-  new_tcb = &tasks[empty_slot_idx];
+  new_tcb = &tasks[taskid];
 
   /* mark that slot as used */
-  task_slots_used |= ((uint8_t)1 << empty_slot_idx);
+  task_slots_used |= ((uint8_t)1 << taskid);
 
-  /* TODO revisit this to see what the fuck is going on */
-  /* populate the task properties */
-  new_tcb->stack_end = tasks_stack_end;
+  /* populate the stack region boundaries of this task */
+  new_tcb->stack_low =
+      tasks_stack_high - (STACK_SIZE_TASK * (MAX_TASKS - taskid));
   /* as the end label is indexed with stride uint64_t it will advance 8 bytes
    * per pointer increment. */
-  new_tcb->stack_start =
-      tasks_stack_end - (uint64_t)(STACK_SIZE_PER_TASK / sizeof(uint64_t));
-  /* initially there is nothing on the stack */
-  new_tcb->stack_top = tasks_stack_end;
-  /* assign a priority */
+  new_tcb->stack_high =
+      tasks_stack_high - (STACK_SIZE_TASK * (MAX_TASKS - 1 - taskid));
+
+  /* init id */
+  new_tcb->id = taskid;
+  /* init state */
+  new_tcb->state = TASK_READY;
+  /* init priority */
   new_tcb->priority = priority;
 
   (void)taskfunction;
 
   return new_tcb;
+}
+
+/* TODO not done yet */
+void task_delete(tcb_handle_t task_handle) {
+  /* mark that slot as unused */
+  task_slots_used &= ~((uint8_t)1 << task_handle->id);
 }

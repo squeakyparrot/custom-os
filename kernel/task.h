@@ -9,51 +9,59 @@
 
 #include <stdint.h>
 
-/* function pointer type to the contents of the task to be run. 
+/* function pointer type to the contents of the task to be run.
  * this follows the freertos standard fuction format. */
 typedef void (*taskfunction_t)(void *args);
 
 /* structs */
+typedef enum {
+  TASK_RUNNING,
+  TASK_READY,
+  TASK_BLOCKED,
+  TASK_SUSPENDED
+} taskState_t;
 
 /* Task Control Block*/
 typedef struct {
 
-  /*
-   *       high address
-   *  ---------------------- <-- stack_end
-   *  |                    |
-   *  |                    |
-   *  |     USED STACK     |
-   *  |                    |
-   *  |                    |
-   *  ---------------------- <-- stack_top
+  /*        low address
+   *  ----------------------  <-- stack_low
    *  |                    |
    *  |       UNUSED       |
    *  |                    |
-   *  ---------------------- <-- stack_start
-   *       low address
-   *
-   * pointer to the top of stack (sp) that has volatile memory,
-   * accessed every 64bits (comes from XLEN， 8 bytes) such that we could write
-   * e.g. stack_top--; that will move it by 64bits.
-   * this follows FreeRTOS's approach.
-   * note this does NOT mean we are manipulating sp. stack_top is NOT backed
-   * backed by sp, and unlike manipulating sp every 8 bytes which violates the
-   * ABI alignment requirements, stack_top-- (move by 8 bytes) does not.  */
-  volatile uint64_t *stack_top;
+   *  ----------------------  <-- sp
+   *  |                    |
+   *  |                    |      ^
+   *  |     USED STACK     |      | stack grows towards low address
+   *  |                    |      |
+   *  |                    |
+   *  ---------------------- <-- stack_high
+   *       high address
+   */
 
   /* LOW ADDRESS of the stack. */
-  uint64_t *stack_start;
+  char *stack_low;
 
   /* HIGH ADDRESS of the stack. */
-  uint64_t *stack_end;
+  char *stack_high;
 
+  /* task id */
+  int32_t id;
+
+  /* task priority */
   int32_t priority;
-  int32_t state;
+
+  /* task state */
+  taskState_t state;
+
 } tcb_t;
 
 /* pointer type to a Task Control Block */
 typedef tcb_t *tcb_handle_t;
+
+/* functions */
+tcb_handle_t task_create(taskfunction_t taskfunction, int32_t priority);
+void         task_delete(tcb_handle_t task_handle);
 
 #endif /* __ASSEMBLER */
 

@@ -2,6 +2,8 @@
 #include "kernel/console.h"
 #include "kernel/timer.h"
 
+extern void main(void);
+
 void start(void) {
 
   /* setup timer for first tick */
@@ -13,7 +15,6 @@ void start(void) {
   /* enable the global interrupt bit for machine mode */
   w_mstatus(r_mstatus() | MSTATUS_MIE);
 
-  for (;;) {
-    asm volatile("wfi");
-  }
+  /* jump to user program */
+  main();
 }

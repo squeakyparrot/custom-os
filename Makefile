@@ -18,7 +18,7 @@ OBJDUMP = $(TOOLPREFIX)objdump
 
 # Codebase structure
 BUILD_DIR := build
-SRC_DIRS 	:= arch drivers kernel platform
+SRC_DIRS 	:= app arch drivers kernel platform
 # Directory for QEMU logs
 LOGS_DIR  := logs
 LOGFILE   := kernel.log
@@ -35,12 +35,12 @@ OBJS := $(SRCS:%=$(BUILD_DIR)/%.o)
 
 # FLAGS ///////////////////////////////////////////////////////
 
-# Architecture
+# Architecture see https://gcc.gnu.org/onlinedocs/gcc/RISC-V-Options.html
 ARCHFLAGS := -march=rv64imac_zicsr # rv64 with the csr extension
 ARCHFLAGS += -mabi=lp64
 ARCHFLAGS += -mcmodel=medany # code & data must reside within +-2GB anywhere 
                              # in memory, allows use of auipc etc
-ARCHFLAGS += -mno-relax # do linker relaxation
+ARCHFLAGS += -mno-relax # take advantage of linker relaxation
 
 # Preprocessor
 CPPFLAGS := -I. # search headers from project root
@@ -50,7 +50,7 @@ CPPFLAGS += -MP
 # C compiler
 CFLAGS := $(ARCHFLAGS)
 CFLAGS += -Wall -Wextra -Werror
-CFLAGS += -std=gnu11
+CFLAGS += -std=gnu17 # use C17 with gnu extensions 
 CFLAGS += -Og -g -fno-omit-frame-pointer
 CFLAGS += -ffreestanding
 CFLAGS += -fno-stack-protector
@@ -63,6 +63,9 @@ ASFLAGS += -g # debugging info
 # Linker
 LDFLAGS := -T $(LDSCRIPT) # custom linkerscript.
 LDFLAGS += --no-relax
+
+# Linker libraries e.g. libgcc.a
+LDLIBS := $(shell $(CC) $(ARCHFLAGS) -print-libgcc-file-name)
 
 # Running in QEMU
 QEMUFLAGS := -machine virt # use the generic virt board
@@ -91,7 +94,7 @@ $(BUILD_DIR)/$(DMP): $(BUILD_DIR)/$(EXEC)
 # To make build/kernel.elf we need all the compiled .o files
 # Note: the ld script itself should be a prereq because LDFLAGS depend on it
 $(BUILD_DIR)/$(EXEC): $(OBJS) $(LDSCRIPT)
-	$(LD) $(LDFLAGS) $(OBJS) -o $(BUILD_DIR)/$(EXEC)
+	$(LD) $(LDFLAGS) $(OBJS) $(LDLIBS) -o $(BUILD_DIR)/$(EXEC)
 
 # To make the .o files from source we need the .c file.
 $(BUILD_DIR)/%.c.o: %.c
