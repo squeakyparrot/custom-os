@@ -1,6 +1,7 @@
 
 #include "arch/riscv64/riscv.h"
 #include "kernel/memlayout.h"
+#include "kernel/config.h"
 #include "platform/qemu-virt/platform.h"
 
 /* Switch section to .text.boot */

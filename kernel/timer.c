@@ -20,7 +20,7 @@ uint64_t getticks() { return timerticks; }
  * count
  * NOTE caution regarding overflow if multiplication of 2 UL numebers are done
  * here. timerticks can be as large as UINT64_MAX */
-uint64_t getuptime() { return timerticks / TIMER_HZ; }
+uint64_t getuptime() { return timerticks / TICK_RATE_HZ; }
 
 /* increment tick count. If later multiple harts are in use, this should be
  * protected by an atomic lock OR declared as an _Atomic type.
@@ -43,8 +43,8 @@ void incrementtick() {
 void timerinit() {
   uintptr_t p_mtimecmp = MTIMECMP(r_mhartid());
   uint64_t  now        = read64(MTIME);
-  /* Set timer to be 0.1s ahead*/
-  write64(now + TIMER_INTERVAL, p_mtimecmp);
+  /* set mtimecmp to prepare for the first intr */
+  write64(now + TICK_INTERVAL_COUNT, p_mtimecmp);
 }
 
 /* called by trap.c. This function schedules the next timer interrupt. */
@@ -55,7 +55,7 @@ void timerarm() {
   /* increment mtimecmp to the next time we want a clock intr
    * don't go increment mtime and write to mtimecmp as reading has latency
    * and we will drift slower */
-  timecmp += TIMER_INTERVAL;
+  timecmp += TICK_INTERVAL_COUNT;
   write64(timecmp, p_mtimecmp);
   incrementtick();
 }
