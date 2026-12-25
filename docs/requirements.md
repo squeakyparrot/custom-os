@@ -1,3 +1,11 @@
+# Software Requiremenets Specification
+> [!WARNING]
+> Heavily WIP
+
+TODO: For each task there should be a detailed description of the requirements, prerequisites, test procedures and the criteria for test pass.
+
+The tests should then be automated using trace buffers and asserting the event sequence (???????? huh)
+
 ## Kernel
 | ID    | Requirement |
 | --- | --- |

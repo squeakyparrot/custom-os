@@ -1,3 +1,4 @@
+# Limitations
 
 ## Virtual Memory
 For now the project does not support virtual memory.
