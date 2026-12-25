@@ -9,7 +9,8 @@ block
     columns 1
     A(".text")
     B(".rodata")
-    B(".data")
+    C(".data")
+    D(".bss")
   end
 ```
 

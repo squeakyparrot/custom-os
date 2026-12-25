@@ -16,14 +16,14 @@ The default timer tick frequency (in Hz) of the QEMU platform is set at 10MHz, d
 
 ## Timer configuration
 
-During start, the kernel initialises the timer by first reading the current tick count ``mtime``, and advancing the previous deadline ``mtimecmp`` to ``mtime + TIMER_INTERVAL`` to schedule the first timer interrupt.
+During start, the kernel initialises the timer by first reading the current tick count ``mtime``, and advancing the previous deadline ``mtimecmp`` to ``mtime + TICK_INTERVAL_COUNT`` to schedule the first timer interrupt.
 
-During main program execution, when a periodic timer interrupt is triggered, the timer handler rearms the timer by calculating the next deadline relative to the previous deadline (``mtimecmp + TIMER_INTERVAL``) and advancing ``mtimecmp`` using the new deadline.
+During main program execution, when a periodic timer interrupt is triggered, the timer handler rearms the timer by calculating the next deadline relative to the previous deadline (``mtimecmp + TICK_INTERVAL_COUNT``) and advancing ``mtimecmp`` using the new deadline.
 
 ## Rearming strategy
 
-Calculating the next deadline relative to the previous deadline ``mtimecmp + TIMER_INTERVAL`` was deliberately chosen instead of relative to the current time (``mtime + TIMER_INTERVAL``), to prevent timer drift from accumulating. The latter would falsely include latency between the triggering of the timer interrupt and the subsequent reading of `mtime` during handling, thus not preserving the periodic nature of the timer interrupt.
+Calculating the next deadline relative to the previous deadline ``mtimecmp + TICK_INTERVAL_COUNT`` was deliberately chosen instead of relative to the current time (``mtime + TICK_INTERVAL_COUNT``), to prevent timer drift from accumulating. The latter would falsely include latency between the triggering of the timer interrupt and the subsequent reading of `mtime` during handling, thus not preserving the periodic nature of the timer interrupt.
 
 ## Limitations
 
-The behaviour of the system if timer interrupt handling time exceeds ``TIMER_INTERVAL`` is unknown and to be tested. 
+The behaviour of the system if timer interrupt handling time exceeds ``TICK_INTERVAL_COUNT`` is unknown and to be tested. 
