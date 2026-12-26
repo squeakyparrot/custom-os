@@ -27,8 +27,9 @@ The tests should then be automated using trace buffers and asserting the event s
 | TASK-001 | The kernel shall allow applications to create tasks. |
 | TASK-001.1 | Applications shall be provided a handle to access created tasks after creation. |
 | TASK-001.2 | Applications shall be provided a NULL pointer for a failed task creation. |
-| TASK-001.3 | A newly created task shall immediately be elegible for scheduling |
-| TASK-001.4 | Task creation shall fail if the maximum number of tasks have been reached. |
+| TASK-001.3 | A newly created task shall have a valid context that is executable. |
+| TASK-001.4 | A newly created task shall immediately be elegible for scheduling. |
+| TASK-001.5 | Task creation shall fail if the maximum number of tasks have been reached. |
 | TASK-002 | Task shall start executing at the entry point provided during creation. |
 | TASK-002.1 | Task shall shall fail if the entry point provided is a NULL pointer. |
 | TASK-003 | A deleted task shall release resources such that a new task created afterwards could reuse the released resources. |

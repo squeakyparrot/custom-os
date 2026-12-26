@@ -54,7 +54,11 @@ tcb_handle_t task_create(taskentrypoint_t entrypoint, int32_t priority) {
   /* init state to ready, similar to freertos */
   new_tcb->state = TASK_READY;
 
-  (void)entrypoint;
+  /* zero the context TODO we don't have memset ?!?!?!?! */
+  // memset(&new_tcb->context, 0, sizeof(new_tcb->context));
+  /* setup the new context for executing*/
+  new_tcb->context.ra = (uintptr_t)entrypoint;
+  new_tcb->context.sp = (uintptr_t)(new_tcb->stack_high);
 
   return new_tcb;
 }

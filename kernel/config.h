@@ -52,13 +52,19 @@
 /* handwritten asm is not compiled therefore we cannot perform compile time
  * validation */
 #ifndef __ASSEMBLER__
-/* alignment checks for user configured stack */
+/* alignment checks for task stack */
 _Static_assert(
     STACK_SIZE_TASK % STACK_ALIGNMENT_BYTE == 0,
     "Task stack size not correctly aligned according to ABI requirements");
+_Static_assert(STACK_SIZE_TASK != 0, "Task stack size cannot be zero.");
+/* kernel stack */
 _Static_assert(
     STACK_SIZE_KERNEL % STACK_ALIGNMENT_BYTE == 0,
     "Kernel stack size not correctly aligned according to ABI requirements");
+_Static_assert(STACK_SIZE_KERNEL != 0, "Kernel stack size cannot be zero.");
+/* timer */
+_Static_assert(TICK_RATE_HZ > 0,
+               "Tick rate of the kernel must be greater than 0 Hz.");
 #endif /* __ASSEMBLER__ */
 
 #endif /* H_KERNEL_CONFIG_H_ */
