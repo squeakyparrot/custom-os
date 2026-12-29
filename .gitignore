@@ -5,3 +5,6 @@ build/
 logs/
 qemu/
 compile_commands.json
+
+# Python
+uv.lock
