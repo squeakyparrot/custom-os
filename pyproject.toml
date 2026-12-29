@@ -1,0 +1,22 @@
+[project]
+name = "rp3_renderer"
+version = "0.1"
+readme = "README.md"
+requires-python = ">=3.12"
+
+dependencies = ["pyyaml"]
+
+[tool.ruff]
+# Set the maximum line length to 79.
+line-length = 80
+indent-width = 2
+
+[tool.ruff.lint]
+extend-select = [
+  "E501", # Line too long
+]
+
+# Ignore list
+ignore = [
+  "F401", # Unused import
+]

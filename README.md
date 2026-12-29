@@ -33,13 +33,10 @@ Interrupt: Machine Timer
 > [!WARNING]
 > As of Dec 2026 the kernel is under heavy development. New items will be appended as development progresses. 
 
-| Objective | Details | Status |
-| :--- | :--- | ---: |
-| Trap Handler | - Create a trap entry to save and load registers from memory <br> - Create a trap handler to triage trap codes. | [x]
-| Periodic Timer | - Create a hardware timer interrupt handler <br> - Trigger periodic interrupts | [x]
-| Tasks | - Create a task control block structure <br> - Create a stack for each task <br> - Create basic states including ready, running, blocked and suspended. | [ ]
-| Scheduler | - Implement context switching | [ ]
-| Tasks Management | - Create an interface for tasks to be created, destroyed and switched between task states | [ ]
+| Objective | Details |
+| :--- | :--- |
+| Implement Testing Framework | A testing framework is required for the project to expand to verify the kernel correctness and bidirectional traceability.
+| Implement Context Switch | Only when the testing framework is stable, the new list functionalities and TCBs should be used to create a corporative scheduler.
 
 ## License
 Distributed under MIT. See [license](LICENSE).

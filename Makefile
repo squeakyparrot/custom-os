@@ -7,14 +7,14 @@
 .DEFAULT_GOAL := all
 
 # Hardware
-QEMU = qemu-system-riscv64
+QEMU := qemu-system-riscv64
 
 # Toolchain
-TOOLPREFIX = riscv64-unknown-elf-
-CC = $(TOOLPREFIX)gcc
-LD = $(TOOLPREFIX)ld
-OBJCOPY = $(TOOLPREFIX)objcopy
-OBJDUMP = $(TOOLPREFIX)objdump
+TOOLPREFIX := riscv64-unknown-elf-
+CC := $(TOOLPREFIX)gcc
+LD := $(TOOLPREFIX)ld
+OBJCOPY := $(TOOLPREFIX)objcopy
+OBJDUMP := $(TOOLPREFIX)objdump
 
 # Codebase structure
 BUILD_DIR := build
@@ -32,6 +32,10 @@ SRCS := $(shell find $(SRC_DIRS) -name "*.c" -or -name "*.S")
 # Object files name converted from the list of sources names
 # e.g. kernel/main.c -> build/kernel/main.c.o
 OBJS := $(SRCS:%=$(BUILD_DIR)/%.o)
+
+# Python test drivers sources
+PYTHON := uv run
+UNITTEST_RUNNER := tests/runner/unit.py
 
 # FLAGS ///////////////////////////////////////////////////////
 
@@ -106,10 +110,9 @@ $(BUILD_DIR)/%.S.o: %.S
 	mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(ASFLAGS) -c $< -o $@
 
-
 # ACTIONS ///////////////////////////////////////////////////////
 
-.PHONY: clean run
+.PHONY: clean run test-unit
 
 run: $(BUILD_DIR)/$(EXEC)
 	mkdir -p $(LOGS_DIR)
@@ -117,6 +120,9 @@ run: $(BUILD_DIR)/$(EXEC)
 
 clean:
 	rm -rf -- "$(BUILD_DIR)"
+
+test-unit: 
+	$(PYTHON) $(UNITTEST_RUNNER)
 
 # Allow missing dependencies during the first build
 -include $(OBJS:.o=.d)

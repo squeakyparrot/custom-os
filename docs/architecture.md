@@ -1,7 +1,10 @@
 # Project Architecture
 
-## Knowledge Ownership
-``arch/`` contains architecture specific controls to the cpu
-``platform/`` contains parameters of the hardware board (in this case qemu virt)
-``drivers/`` contains hardware drivers
-``kernel/`` contains the os behaviour
+| Directory | Purpose |
+| --- | --- |
+`arch/`| Architecture-specific implementations (directly related to the processor design).
+`platform/`| Information and implementations specific to the hardware platform (qemu `virt.c` in this project)
+`drivers/`| Hardware drivers
+`kernel/`| Kernel code including bringup, task management and other OS orchestration.
+`tests/unit`| Unit tests, mostly concerning the kernel. |
+`tests/integration`| Integration tests that mostly requires building the entire kernel and executing on QEMU. |

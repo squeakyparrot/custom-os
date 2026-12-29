@@ -28,6 +28,9 @@ make run
 ## Exiting the program
 To stop the simulation in QEMU, press ``Ctrl-A`` then `X`.
 
+## Testing
+This project uses [Astral UV](https://docs.astral.sh/uv/) for python runtimes during unit and integration testing. UV is required on the testing environment.
+
 ## Language Server Protocol (LSP) Setup
 This repository recommends the **clangd** langauge server. A ``compile_commands.json`` compilation database is required at repository root. This could be obtained using [Bear](https://github.com/rizsotto/bear) which intercepts build commands.
 For Debian/Ubuntu, install bear:
@@ -41,4 +44,6 @@ bear -- make
 ```
 
 ## Code Formatter (Linter) Setup
-This repository recommends the `clang-format` formatter. The exact formatting rules are defined in [.clang-format](../.clang-format).
+This repository recommends the `clang-format` formatter for C. The exact formatting rules are defined in [.clang-format](../.clang-format).
+
+This repository recommends the [`ruff`](https://docs.astral.sh/ruff) formatter for python. The exact formatting rules are defined in [.pyproject.toml](../.pyproject.toml).

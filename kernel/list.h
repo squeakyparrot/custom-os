@@ -59,7 +59,6 @@ typedef struct list_t {
    *  A <-> B <-> C   --> list_get_owner_of_next_entry() -->   A <-> B <-> C
    *
    */
-
   listitem_t *index;
 } list_t;
 

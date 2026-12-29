@@ -2,9 +2,29 @@
 > [!WARNING]
 > Heavily WIP
 
+Bidirectional Traceability 
+https://swehb.nasa.gov/spaces/SWEHBVC/pages/50888903/SWE-052+-+Bidirectional+Traceability
+
 TODO: For each task there should be a detailed description of the requirements, prerequisites, test procedures and the criteria for test pass.
 
 The tests should then be automated using trace buffers and asserting the event sequence (???????? huh)
+
+## List
+| ID    | Requirement |
+| --- | --- |
+| LIST-001 | The list module shall provide an interface to initialise a list supplied by the caller. |
+| LIST-001.1 | Upon initialisation, the list shall contain zero items. |
+| LIST-002 | The list module shall provide an interface to initialise an item supplied by the caller. |
+| LIST-002.1 | Upon initialisation, the list item shall be unlinked (does not belong to any list). |
+| LIST-002.2 | The list module shall support inserting an unlinked item into a list.
+| LIST-002.3 | Upon successful insertion, the item count of the list should increment by 1. |
+| LIST-002.4 | Upon successful insertion, the inserted item should contain a reference to its containing list. |
+| LIST-002.5 | Upon successful insertion, the order of othe list should be preserved either in the form of a numerical quantifier or in circular order.
+
+| LIST-003 | The list module shall provide an interface to remove an item supplied by the caller from a list. |
+| LIST-003.1 | Upon successful removal, the item count of the list should decrement by 1.  |
+| LIST-003.2 | Upon successful removal, the inserted item should no longer reference its  previous containing list. |
+| LIST-003.3 | Upon removal, the list module should return the number of remaining items. |
 
 ## Kernel
 | ID    | Requirement |

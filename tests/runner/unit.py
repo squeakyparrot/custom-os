@@ -1,0 +1,65 @@
+import json
+import pathlib
+import subprocess
+import sys
+from pathlib import Path, PosixPath
+
+import yaml
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+UNITTEST_DIR = PROJECT_ROOT / "tests" / "unit"
+UNITTEST_BUILD_DIR = PROJECT_ROOT / "build" / "tests" / "unit"
+
+# Required files from the testing framework itself
+UNITY_SRC = PROJECT_ROOT / "third-party/unity/src/unity.c"
+
+
+def main():
+  # Search for all yaml files under unit tests, make it a list of PosixPath objs
+  testfiles: list[PosixPath] = list(pathlib.Path(UNITTEST_DIR).rglob("*.yaml"))
+
+  completed_process = None
+
+  # For all the yaml files specs
+  for testfile in testfiles:
+    # read the yaml file
+    with open(testfile, "r") as f:
+      # turn it into python data structures
+      data = yaml.load(f, Loader=yaml.SafeLoader)
+
+      # find the list of all the production code files we want to test
+      src_totest: list[str] = data["src_totest"]
+      src_testprogram: str = data["src_testprogram"]  # only one
+
+      # find out relative to unit test eg tests/unit/kernel/test_list.c will
+      # become kernel/test
+      relative_path = testfile.relative_to(UNITTEST_DIR)
+      # this will be the full path to the binary without extensions
+      binary = UNITTEST_BUILD_DIR / relative_path.with_suffix("")
+      print(binary)
+
+      # create folders for the binary
+      binary.parent.mkdir(parents=True, exist_ok=True)
+
+      # Build the list of command line arguments
+      cmd: list[str] = ["gcc"]
+      cmd.append("-Wall")
+      cmd.append("-Wextra")
+      cmd.append("-I.")  # include directory
+      cmd += src_totest  # source files
+      cmd.append(src_testprogram)  # more source files
+      cmd.append(UNITY_SRC)  # source for the testing framework itself
+      cmd.append("-o")
+      cmd.append(binary)
+
+      # compile
+      subprocess.run(cmd, cwd=PROJECT_ROOT, check=True)
+
+      # run
+      subprocess.run([str(binary)], check=True)
+
+
+if __name__ == "__main__":
+  main()
