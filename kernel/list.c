@@ -46,8 +46,8 @@ void list_insertitem_nextround(list_t *list, listitem_t *newitem) {
   /* hook it up */
   newitem->next     = index;
   newitem->prev     = index->prev;
-  index->prev       = newitem;
   index->prev->next = newitem;
+  index->prev       = newitem;
 }
 
 /**
@@ -77,8 +77,8 @@ void list_inseritem_sorted(list_t *list, listitem_t *newitem) {
   /* insert the new item after the iterator */
   newitem->next        = iterator->next;
   newitem->prev        = iterator;
-  iterator->next       = newitem;
   iterator->next->prev = newitem;
+  iterator->next       = newitem;
 }
 
 /**
