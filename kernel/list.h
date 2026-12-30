@@ -36,7 +36,10 @@ typedef struct listitem_t {
   void *owner;
   /* pointer to the list this item belongs to */
   struct list_t *container;
-  /* traversal pointers */
+  /* traversal pointers
+   * WARNING: pointers ONLY VALID IF ITEM BELONGS TO A LIST CONTAINER. Reading
+   * when the item is out of container is UNDEFINED. To check if an item belongs
+   * to a container check if (container == NULL) instead. */
   struct listitem_t *prev;
   struct listitem_t *next;
 
@@ -99,8 +102,10 @@ static inline int32_t list_get_length(list_t *list) { return list->count; }
 
 void    list_init(list_t *list);
 void    listitem_init(listitem_t *listitem);
-void    list_insertitem_nextround(list_t *list, listitem_t *newitem);
-void    list_inseritem_sorted(list_t *list, listitem_t *newitem);
+void    list_insertitem_roundrobin(list_t *list, listitem_t *newitem);
+void    list_insertitem_sorted(list_t     *list,
+                               listitem_t *newitem,
+                               int32_t     sortingvalue);
 int32_t list_removeitem(listitem_t *removeitem);
 
 #endif /* H_KERNEL_LIST_H_ */

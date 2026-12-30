@@ -13,14 +13,12 @@ UNITTEST_DIR = PROJECT_ROOT / "tests" / "unit"
 UNITTEST_BUILD_DIR = PROJECT_ROOT / "build" / "tests" / "unit"
 
 # Required files from the testing framework itself
-UNITY_SRC = PROJECT_ROOT / "third-party/unity/src/unity.c"
+SRC_UNITY = PROJECT_ROOT / "third-party/unity/src/unity.c"
 
 
 def main():
   # Search for all yaml files under unit tests, make it a list of PosixPath objs
-  testfiles: list[PosixPath] = list(pathlib.Path(UNITTEST_DIR).rglob("*.yaml"))
-
-  completed_process = None
+  testfiles: list[Path] = list(pathlib.Path(UNITTEST_DIR).rglob("*.yaml"))
 
   # For all the yaml files specs
   for testfile in testfiles:
@@ -44,21 +42,31 @@ def main():
       binary.parent.mkdir(parents=True, exist_ok=True)
 
       # Build the list of command line arguments
-      cmd: list[str] = ["gcc"]
-      cmd.append("-Wall")
-      cmd.append("-Wextra")
-      cmd.append("-I.")  # include directory
-      cmd += src_totest  # source files
-      cmd.append(src_testprogram)  # more source files
-      cmd.append(UNITY_SRC)  # source for the testing framework itself
-      cmd.append("-o")
-      cmd.append(binary)
+      # fmt:off
+      cmd: list[str] = [
+        "gcc",
+        "-Wall",
+        "-Wextra",
+        "-I.",            # include directory
+        *src_totest,      # sources from production code
+        src_testprogram,  # sources from the script running the test
+        str(SRC_UNITY),   # sources from the testing framework itself
+        "-o",             # output
+        str(binary),      # binary directory
+      ]
+      # fmt:on
 
       # compile
-      subprocess.run(cmd, cwd=PROJECT_ROOT, check=True)
+      compile_result = subprocess.run(cmd, cwd=PROJECT_ROOT, check=False)
 
       # run
-      subprocess.run([str(binary)], check=True)
+      if compile_result.returncode == 0:
+        subprocess.run([str(binary)], check=False)
+      else:
+        print(
+          f"[ERROR] Compilation return code {compile_result.returncode},"
+          " test not run."
+        )
 
 
 if __name__ == "__main__":

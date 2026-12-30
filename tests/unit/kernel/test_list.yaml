@@ -5,21 +5,31 @@ src_testprogram: tests/unit/kernel/test_list.c
 level: unit
 
 cases:
-  # test metadata
   - id: TC-LIST-001
     title: Empty List Initialisation
     requirements:
       - LIST-001
+      - LIST-001.1
 
-    # test procedures
-    preconditions:
-      - Uninitialised list
+  - id: TC-LIST-002
+    title: Empty Item Initialisation
+    requirements:
+      - LIST-002
+      - LIST-002.1
 
-    procedures:
-      - Call list_init()
+  - id: TC-LIST-003
+    title: Basic List Insertion
+    requirements:
+      - LIST-002.2
+      - LIST-002.3
+      - LIST-002.4
 
-    criteria:
-      - List count equals zero
-      - Index points to the sentinel
-      - Sentinel next points to itself
-      - Sentinel prev points to itself
+  - id: TC-LIST-004
+    title: Sorted List Insertion
+    requirements:
+      - LIST-002.5
+
+  - id: TC-LIST-005
+    title: Round-robin List Insertion
+    requirements:
+      - LIST-002.6

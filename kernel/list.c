@@ -29,7 +29,7 @@ void listitem_init(listitem_t *listitem) {
 /**
  * @brief Inspired by FreeRTOS vListInsertEnd
  */
-void list_insertitem_nextround(list_t *list, listitem_t *newitem) {
+void list_insertitem_roundrobin(list_t *list, listitem_t *newitem) {
   /*
    *      index                                                   index
    *        |             inserts newitem to                        |
@@ -48,26 +48,34 @@ void list_insertitem_nextround(list_t *list, listitem_t *newitem) {
   newitem->prev     = index->prev;
   index->prev->next = newitem;
   index->prev       = newitem;
+
+  /* set container */
+  newitem->container = list;
+
+  list->count += 1;
 }
 
 /**
  * @brief Inspired by FreeRTOS vListInsert
- *        inserts newitem in the order of item->
+ *        inserts newitem in the order of item->sortingvalue
+ *        unline freertos, we enforce providing a sortingvalue here
+ *        to prevent insertion with uninitialised sortingvalues.
  */
-void list_inseritem_sorted(list_t *list, listitem_t *newitem) {
+void list_insertitem_sorted(list_t     *list,
+                            listitem_t *newitem,
+                            int32_t     newsortingvalue) {
   listitem_t *iterator;
-  /* grab a handle to the sentinel */
-  listitem_t *sentinel      = &(list->sentinel);
-  int32_t     newitem_value = newitem->sortingvalue;
+  listitem_t *sentinel  = &(list->sentinel);
+  newitem->sortingvalue = newsortingvalue;
 
   /* ensure the value of the new item is not as big as the sentinel
    * to not enter an infinite loop */
-  if (newitem_value == SENTINEL_SORTINGVALUE) {
+  if (newsortingvalue == SENTINEL_SORTINGVALUE) {
     /* because the new node must be placed behind the sentinel, we put the
      * iterator one item behind the sentinel */
     iterator = sentinel->prev;
   } else {
-    for (iterator = sentinel; iterator->next->sortingvalue <= newitem_value;
+    for (iterator = sentinel; iterator->next->sortingvalue <= newsortingvalue;
          iterator = iterator->next) {
       /* run until the iterator is pointing at an item which is smaller or equal
        * to the value we want to insert, and the next item of the iterator is
@@ -75,10 +83,15 @@ void list_inseritem_sorted(list_t *list, listitem_t *newitem) {
     }
   }
   /* insert the new item after the iterator */
-  newitem->next        = iterator->next;
-  newitem->prev        = iterator;
-  iterator->next->prev = newitem;
-  iterator->next       = newitem;
+  newitem->next       = iterator->next;
+  newitem->next->prev = newitem;
+  newitem->prev       = iterator;
+  iterator->next      = newitem;
+
+  /* set container */
+  newitem->container = list;
+
+  list->count += 1;
 }
 
 /**
@@ -101,7 +114,7 @@ int32_t list_removeitem(listitem_t *removeitem) {
 
   /* mark the item as not belonging to any list */
   removeitem->container = NULL;
-  /* decrement the item count */
+
   list->count -= 1;
 
   return list->count;

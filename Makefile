@@ -112,7 +112,7 @@ $(BUILD_DIR)/%.S.o: %.S
 
 # ACTIONS ///////////////////////////////////////////////////////
 
-.PHONY: clean run test-unit
+.PHONY: clean run unit-test
 
 run: $(BUILD_DIR)/$(EXEC)
 	mkdir -p $(LOGS_DIR)
@@ -121,7 +121,7 @@ run: $(BUILD_DIR)/$(EXEC)
 clean:
 	rm -rf -- "$(BUILD_DIR)"
 
-test-unit: 
+unit-test: 
 	$(PYTHON) $(UNITTEST_RUNNER)
 
 # Allow missing dependencies during the first build

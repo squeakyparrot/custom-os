@@ -1,11 +1,13 @@
 /* standard libraries */
 #include <stdint.h>
+#include <stdio.h>
 
 /* testing framework */
 #include "third-party/unity/src/unity.h"
 
 /* libraries to be tested */
 #include "kernel/list.h"
+#include "third-party/unity/src/unity_internals.h"
 
 /* Test Cases /////////////////////////////////////////////////////// */
 
@@ -26,26 +28,89 @@ void tc_list_001(void) {
 }
 
 void tc_list_002(void) {
+  /* init an item */
+  listitem_t item;
+  listitem_init(&item);
+
+  /* unlinked? */
+  TEST_ASSERT_NULL(item.container);
+}
+
+void tc_list_003(void) {
   /* init a list */
   list_t list;
   list_init(&list);
 
   /* init an item */
-  listitem_t listitem;
-  listitem_init(&listitem);
-
-  /* next / prev points to nothing? */
-  TEST_ASSERT_NULL(listitem.next);
-  TEST_ASSERT_NULL(listitem.prev);
+  listitem_t item;
+  listitem_init(&item);
 
   /* insert the item into list */
-  list_inseritem_sorted(&list, &listitem);
+  list_insertitem_sorted(&list, &item, 1);
 
   /* has item count been incremented? */
   TEST_ASSERT_EQUAL_INT(1, list.count);
 
   /* container points towards the list? */
-  TEST_ASSERT_EQUAL_PTR(&(list), listitem.container);
+  TEST_ASSERT_EQUAL_PTR(&(list), item.container);
+}
+
+void tc_list_004(void) {
+  /* init a list */
+  list_t list;
+  list_init(&list);
+
+  /* init 3 items, A B and C */
+  listitem_t itemA, itemB, itemC;
+  listitem_init(&itemA);
+  listitem_init(&itemB);
+  listitem_init(&itemC);
+
+  /* insert out of order with ascending sorting values */
+  list_insertitem_sorted(&list, &itemC, 3);
+  list_insertitem_sorted(&list, &itemA, 1);
+  list_insertitem_sorted(&list, &itemB, 2);
+
+  /* check if list is S A B C S */
+  TEST_ASSERT_EQUAL_PTR(&itemA, list.sentinel.next);
+  TEST_ASSERT_EQUAL_PTR(&itemB, itemA.next);
+  TEST_ASSERT_EQUAL_PTR(&itemC, itemB.next);
+  TEST_ASSERT_EQUAL_PTR(&list.sentinel, itemC.next);
+}
+
+void tc_list_005(void) {
+  /* init a list */
+  list_t list;
+  list_init(&list);
+
+  /* init 4 items, A B and C, then X to be inserted.  */
+  listitem_t itemA, itemB, itemC, itemX;
+  listitem_init(&itemA);
+  listitem_init(&itemB);
+  listitem_init(&itemC);
+  listitem_init(&itemX);
+
+  /* insert in order with ascending sorting values  */
+  list_insertitem_sorted(&list, &itemA, 1);
+  list_insertitem_sorted(&list, &itemB, 2);
+  list_insertitem_sorted(&list, &itemC, 3);
+
+  /* move the index ourselves to B such that the new item will be
+   * inserted behind B */
+  list.index = &itemB;
+
+  /* insert new item */
+  list_insertitem_roundrobin(&list, &itemX);
+
+  /* check that the index is still B */
+  TEST_ASSERT_EQUAL_PTR(&itemB, list.index);
+
+  /* check the order of the whole list is S A X B C S */
+  TEST_ASSERT_EQUAL_PTR(&itemA, list.sentinel.next);
+  TEST_ASSERT_EQUAL_PTR(&itemX, itemA.next);
+  TEST_ASSERT_EQUAL_PTR(&itemB, itemX.next);
+  TEST_ASSERT_EQUAL_PTR(&itemC, itemB.next);
+  TEST_ASSERT_EQUAL_PTR(&list.sentinel, itemC.next);
 }
 
 /* Unity /////////////////////////////////////////////////////// */
@@ -58,6 +123,10 @@ int32_t main(void) {
   UNITY_BEGIN();
 
   RUN_TEST(tc_list_001);
+  RUN_TEST(tc_list_002);
+  RUN_TEST(tc_list_003);
+  RUN_TEST(tc_list_004);
+  RUN_TEST(tc_list_005);
 
   return UNITY_END();
 }
