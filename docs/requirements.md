@@ -19,8 +19,8 @@ The tests should then be automated using trace buffers and asserting the event s
 | LIST-002.2 | The list module shall support inserting an unlinked item into a list.
 | LIST-002.3 | Upon successful insertion, the item count of the list should increment by 1. |
 | LIST-002.4 | Upon successful insertion, the inserted item should contain a reference to its containing list. |
-| LIST-002.5 | Upon successful insertion, the order of othe list should be preserved either in the form of a numerical quantifier or in circular order.
-
+| LIST-002.5 | Upon sorted insertion, the order of the item sorting values shall be maintained in ascending order. |
+| LIST-002.6 | Upon next-round insertion, the item shall oreserve the round-robin order of existing items by inserting immediately before the current travel index. |
 | LIST-003 | The list module shall provide an interface to remove an item supplied by the caller from a list. |
 | LIST-003.1 | Upon successful removal, the item count of the list should decrement by 1.  |
 | LIST-003.2 | Upon successful removal, the inserted item should no longer reference its  previous containing list. |
