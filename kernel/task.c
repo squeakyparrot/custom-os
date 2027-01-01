@@ -1,6 +1,7 @@
 
 #include "kernel/task.h"
-#include "kernel/memlayout.h"
+#include "arch/riscv64/swtch.h"
+#include "kernel/config.h"
 #include <stddef.h>
 #include <stdint.h>
 
@@ -22,11 +23,16 @@ static tcb_t tasks[MAX_TASKS] = {0};
  * arithmetic (eg. char *p = &foo; p += 100) it becomes undefined behaviour. */
 extern char tasks_stack_low[];
 
+/* the pointer in global scope to the TCB of the task currently being run.
+ * Updated live by the scheduler. */
+tcb_t *currenttcb = NULL;
+
 /* inspired by FreeRTOS prvCreateStaticTask
  * However, unlike FreeRTOS, our stack is already statically allocated on boot
  * and we do not have to create an array of StackType_t with ulStackDepth
  * elements*/
-tcb_handle_t task_create(taskentrypoint_t entrypoint, int32_t priority) {
+tcb_handle_t
+task_create(taskentrypoint_t entrypoint, void *args, int32_t priority) {
   tcb_t  *new_tcb = NULL;
   int32_t new_taskid;
 
@@ -54,11 +60,8 @@ tcb_handle_t task_create(taskentrypoint_t entrypoint, int32_t priority) {
   /* init state to ready, similar to freertos */
   new_tcb->state = TASK_READY;
 
-  /* zero the context TODO we don't have memset ?!?!?!?! */
-  // memset(&new_tcb->context, 0, sizeof(new_tcb->context));
-  /* setup the new context for executing*/
-  new_tcb->context.ra = (uintptr_t)entrypoint;
-  new_tcb->context.sp = (uintptr_t)(new_tcb->stack_high);
+  /* init task stack */
+  new_tcb->saved_sp = init_task_stack(new_tcb->stack_high, entrypoint, args);
 
   return new_tcb;
 }

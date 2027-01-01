@@ -216,4 +216,4 @@ __attribute__((noreturn)) void panic_impl(const char *reason, bool dumpargs) {
 }
 
 void panic(const char *reason) { panic_impl(reason, false); }
-void exception_panic(const char *reason) { panic_impl(reason, true); }
+void trap_panic(const char *reason) { panic_impl(reason, true); }

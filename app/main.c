@@ -14,15 +14,15 @@ extern char kernel_stack_high[];
 
 void main(void) {
 
-  tcb_handle_t task_0       = task_create(workloadA, 1);
-  tcb_handle_t task_1       = task_create(workloadA, 1);
-  tcb_handle_t task_2       = task_create(workloadA, 1);
-  tcb_handle_t task_3       = task_create(workloadA, 1);
-  tcb_handle_t task_4       = task_create(workloadA, 1);
-  tcb_handle_t task_5       = task_create(workloadA, 1);
-  tcb_handle_t task_6       = task_create(workloadA, 1);
-  tcb_handle_t task_7       = task_create(workloadA, 1);
-  tcb_handle_t task_invalid = task_create(workloadA, 1);
+  tcb_handle_t task_0       = task_create(workloadA, NULL, 1);
+  tcb_handle_t task_1       = task_create(workloadA, NULL, 1);
+  tcb_handle_t task_2       = task_create(workloadA, NULL, 1);
+  tcb_handle_t task_3       = task_create(workloadA, NULL, 1);
+  tcb_handle_t task_4       = task_create(workloadA, NULL, 1);
+  tcb_handle_t task_5       = task_create(workloadA, NULL, 1);
+  tcb_handle_t task_6       = task_create(workloadA, NULL, 1);
+  tcb_handle_t task_7       = task_create(workloadA, NULL, 1);
+  tcb_handle_t task_invalid = task_create(workloadA, NULL, 1);
 
   printk("For created tasks: \n");
   printk("Stack  Start              End                Size(bytes)\n");

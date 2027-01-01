@@ -10,6 +10,14 @@
 /* (ABI 2.1.1) stack pointer boundary alignment requirement in bytes */
 #define STACK_ALIGNMENT_BYTE (16)
 
+/* machine mode status */
+/* mstatus.MIE, global interrupt enable */
+#define MSTATUS_MIE (1UL << 3)
+/* mstatus.MPIE, machine previous interrupt enable */
+#define MSTATUS_MPIE (1UL << 7)
+/* mstatus.MPP bit [12:11],machine previous privilege */
+#define MSTATUS_MPP (3UL << 11)
+
 #ifndef __ASSEMBLER__
 #include <stdint.h>
 
@@ -20,9 +28,6 @@ static inline uint64_t r_mhartid() {
   asm volatile("csrr %0, mhartid" : "=r"(buffer));
   return buffer;
 }
-
-/* machine mode status */
-#define MSTATUS_MIE (1UL << 3) /* mstatus.MIE, global interrupt enable */
 static inline uint64_t r_mstatus() {
   uint64_t buffer;
   asm volatile("csrr %0, mstatus" : "=r"(buffer));

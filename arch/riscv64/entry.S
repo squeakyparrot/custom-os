@@ -64,6 +64,14 @@ kernel_stack_low:
 .globl kernel_stack_high
 kernel_stack_high:
 
+/* mark trap stack region */
+.globl trap_stack_low
+trap_stack_low:
+  .space STACK_SIZE_TRAP
+.globl trap_stack_high
+trap_stack_high:
+
+
 /* NOTE: see linkerscript __bss_start labels. These are exactly the same. 
  *The linker knows this is in bss, so it naturally knows where stack_bottom
  *and stack_top's address is in the final program */

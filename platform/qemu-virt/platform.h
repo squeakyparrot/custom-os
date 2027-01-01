@@ -13,4 +13,7 @@
  * qemu/include/hw/intc/riscv_aclint.h */
 #define TIMEBASE_HZ 10000000UL
 
+/* size of a general purpose register */
+#define REGSIZE_BYTES (__riscv_xlen / 8)
+
 #endif /* H_PLATFORM_QEMU_VIRT_PLATFORM_H_ */

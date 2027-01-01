@@ -88,9 +88,11 @@ static inline listitem_t *list_get_next(list_t *list) {
   return list->index->next;
 }
 static inline listitem_t *list_get_owner_of_next_entry(list_t *list) {
-  /* this is the only function that increments index */
+  /* TODO fix this, this should skip the sentinel.
+   * look at freertos list.h 286
+   * this is the only function that advances the index ptr */
   list->index = list->index->next;
-  return list->index->next->owner;
+  return list->index->owner;
 }
 static inline listitem_t *list_get_sentinel(list_t *list) {
   return &(list->sentinel);

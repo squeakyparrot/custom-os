@@ -4,6 +4,7 @@
 
 #ifndef __ASSEMBLER__
 
+#include <stddef.h>
 #include <stdint.h>
 
 /* function pointer type to the contents of the task to be run.
@@ -18,26 +19,6 @@ typedef enum {
   TASK_BLOCKED,  /* waiting for a time or an event */
   TASK_SUSPENDED /* explicitly disallowed to be scheduled */
 } taskstate_t;
-
-typedef struct {
-  uint64_t ra;
-  uint64_t sp;
-
-  /* we (the switch function) are responsible for all callee-saved registers
-   * when someone calls switch() */
-  uint64_t s0;
-  uint64_t s1;
-  uint64_t s2;
-  uint64_t s3;
-  uint64_t s4;
-  uint64_t s5;
-  uint64_t s6;
-  uint64_t s7;
-  uint64_t s8;
-  uint64_t s9;
-  uint64_t s10;
-  uint64_t s11;
-} context_t;
 
 /* Task Control Block*/
 typedef struct {
@@ -57,13 +38,16 @@ typedef struct {
    *       high address
    */
 
-  char   *stack_low;   /* low address of the stack boundary for this task. */
-  char   *stack_high;  /* high address of the stack boundary for this task. */
-  int32_t id;          /* task id */
-  int32_t priority;    /* task priority */
-  taskstate_t state;   /* task state */
-  context_t   context; /* register set */
+  char   *stack_low;  /* low address of the stack boundary for this task. */
+  char   *stack_high; /* high address of the stack boundary for this task. */
+  int32_t id;         /* task id */
+  int32_t priority;   /* task priority */
+  taskstate_t state;  /* task state */
 
+  int32_t
+      criticalnesting; /* critical section nesting depth of the task itself */
+  uintptr_t saved_sp;  /* the CONTENTS of the sp register AFTER pushing all
+                          registers on stack during context switch */
 } tcb_t;
 
 /* create a handle as pointer type to a tcb
@@ -72,8 +56,28 @@ typedef struct {
 typedef tcb_t *tcb_handle_t;
 
 /* functions */
-tcb_handle_t task_create(taskentrypoint_t entrypoint, int32_t priority);
-void         task_delete(tcb_handle_t task_handle);
+tcb_handle_t
+     task_create(taskentrypoint_t entrypoint, void *args, int32_t priority);
+void task_delete(tcb_handle_t task_handle);
+
+#endif /* __ASSEMBLER */
+
+/* assembly offsets. These are required such that we could load values into
+ * these symbols within the struct in assembly, as long as we have a reference
+ * to where the tcb itself is. */
+#define TCB_CRITICAL_NESTING_OFFSET (28)
+#define TCB_SAVED_SP_OFFSET         (32)
+
+#ifndef __ASSEMBLER__
+
+_Static_assert((TCB_SAVED_SP_OFFSET == offsetof(tcb_t, saved_sp)),
+               "Saved Stack Pointer's offset from TCB macro does not represent "
+               "the real offset.");
+_Static_assert((TCB_CRITICAL_NESTING_OFFSET ==
+                offsetof(tcb_t, criticalnesting)),
+               "Saved Critical Section Nesting Depth's offset from TCB macro "
+               "does not represent "
+               "the real offset.");
 
 #endif /* __ASSEMBLER */
 

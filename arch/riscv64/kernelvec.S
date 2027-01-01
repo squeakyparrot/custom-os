@@ -3,6 +3,7 @@
 # Docs 2.1.1.7: trap base must be aligned to a 4 byte boundary
 .balign 4
 
+# TODO delete this whole thing we are nod doing xv6 anymore
 .globl trap_entry
 trap_entry:
   /* see xv6 book ch4.5, we push all caller-saved registers onto the

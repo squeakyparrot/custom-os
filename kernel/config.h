@@ -35,9 +35,15 @@
 #define CONFIG_STACK_SIZE_TASK (4096)
 #endif
 
-/* The kernel / scheduler's own stack in bytes */
+/* The kernel / startup code (from the moment we initialise sp to the moment
+ * we switch onto the stack of the first task) in bytes */
 #ifndef CONFIG_STACK_SIZE_KERNEL
 #define CONFIG_STACK_SIZE_KERNEL (4096)
+#endif
+
+/* The trap handler / anything in between's stack in bytes */
+#ifndef CONFIG_STACK_SIZE_TRAP
+#define CONFIG_STACK_SIZE_TRAP (4096)
 #endif
 
 /* ENFORCE CONFIG DATA TYPES //////////////////////////////////////////////// */
@@ -46,11 +52,13 @@
 #define MAX_TASKS         (CONFIG_MAX_TASKS)
 #define STACK_SIZE_TASK   (CONFIG_STACK_SIZE_TASK)
 #define STACK_SIZE_KERNEL (CONFIG_STACK_SIZE_KERNEL)
+#define STACK_SIZE_TRAP   (CONFIG_STACK_SIZE_TRAP)
 
 /* COMPILE TIME VALIDATION ////////////////////////////////////////////////// */
 
 /* handwritten asm is not compiled therefore we cannot perform compile time
  * validation */
+/* TODO add an actual minimum size here after looking at the watermark */
 #ifndef __ASSEMBLER__
 /* alignment checks for task stack */
 _Static_assert(
@@ -61,6 +69,10 @@ _Static_assert(STACK_SIZE_TASK != 0, "Task stack size cannot be zero.");
 _Static_assert(
     STACK_SIZE_KERNEL % STACK_ALIGNMENT_BYTE == 0,
     "Kernel stack size not correctly aligned according to ABI requirements");
+/* trap stack */
+_Static_assert(
+    STACK_SIZE_TRAP % STACK_ALIGNMENT_BYTE == 0,
+    "Trap stack size not correctly aligned according to ABI requirements");
 _Static_assert(STACK_SIZE_KERNEL != 0, "Kernel stack size cannot be zero.");
 /* timer */
 _Static_assert(TICK_RATE_HZ > 0,

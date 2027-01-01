@@ -5,6 +5,6 @@
 
 void printk(const char *fmt, ...);
 void panic(const char *reason);
-void exception_panic(const char *reason);
+void trap_panic(const char *reason);
 
 #endif /* H_KERNEL_CONSOLE_H_ */
