@@ -26,6 +26,13 @@
 #define CONFIG_MAX_TASKS (8)
 #endif
 
+/* maximum levels of priority, lowest is 0, any task MUST HAVE
+ * priority < CONFIG_MAX_PRIORITY, it MUST NOT BE priority ==
+ * CONFIG_MAX_PRIORITY. */
+#ifndef CONFIG_MAX_PRIORITY
+#define CONFIG_MAX_PRIORITY (2)
+#endif
+
 /* per stack stack size in bytes (unlike FreeRTOS). Each task has their own
  * stack plus the scheduler / kernel code also has its own stack.
  * WARNING this number MUST be a multiple of 16 bytes, as the stack pointer
@@ -50,6 +57,7 @@
 
 #define TICK_RATE_HZ      ((uint64_t)CONFIG_TICK_RATE_HZ)
 #define MAX_TASKS         (CONFIG_MAX_TASKS)
+#define MAX_PRIORITY      (CONFIG_MAX_PRIORITY)
 #define STACK_SIZE_TASK   (CONFIG_STACK_SIZE_TASK)
 #define STACK_SIZE_KERNEL (CONFIG_STACK_SIZE_KERNEL)
 #define STACK_SIZE_TRAP   (CONFIG_STACK_SIZE_TRAP)

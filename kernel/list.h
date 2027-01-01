@@ -70,10 +70,6 @@ typedef struct list_t {
 static inline void listitem_set_owner(listitem_t *listitem, void *owner) {
   listitem->owner = owner;
 }
-static inline void listitem_set_container(listitem_t *listitem,
-                                          list_t     *container) {
-  listitem->container = container;
-}
 static inline void listitem_set_sortingvalue(listitem_t *listitem,
                                              int32_t     sortingvalue) {
   listitem->sortingvalue = sortingvalue;
@@ -87,11 +83,17 @@ static inline listitem_t *list_get_head(list_t *list) {
 static inline listitem_t *list_get_next(list_t *list) {
   return list->index->next;
 }
-static inline listitem_t *list_get_owner_of_next_entry(list_t *list) {
-  /* TODO fix this, this should skip the sentinel.
-   * look at freertos list.h 286
-   * this is the only function that advances the index ptr */
+static inline void *list_get_owner_of_next_entry(list_t *list) {
+  /* assumes the list is not empty.
+   * advance the index first, as when a list is initialised the index points
+   * to the sentinel. We want to skip it. */
   list->index = list->index->next;
+  /* if we then run into the sentinel */
+  if (list->index == &(list->sentinel)) {
+    /* advance again */
+    list->index = list->index->next;
+  }
+
   return list->index->owner;
 }
 static inline listitem_t *list_get_sentinel(list_t *list) {

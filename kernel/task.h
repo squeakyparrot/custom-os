@@ -7,18 +7,11 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "kernel/list.h"
+
 /* function pointer type to the contents of the task to be run.
  * this follows the freertos standard fuction format. */
 typedef void (*taskentrypoint_t)(void *args);
-
-/* structs */
-typedef enum {
-  TASK_UNUSED,   /* tasks must be initialised to state 0 representing unused */
-  TASK_READY,    /* eligible to be scheduled */
-  TASK_RUNNING,  /* scheduled and executing */
-  TASK_BLOCKED,  /* waiting for a time or an event */
-  TASK_SUSPENDED /* explicitly disallowed to be scheduled */
-} taskstate_t;
 
 /* Task Control Block*/
 typedef struct {
@@ -42,12 +35,13 @@ typedef struct {
   char   *stack_high; /* high address of the stack boundary for this task. */
   int32_t id;         /* task id */
   int32_t priority;   /* task priority */
-  taskstate_t state;  /* task state */
 
   int32_t
       criticalnesting; /* critical section nesting depth of the task itself */
   uintptr_t saved_sp;  /* the CONTENTS of the sp register AFTER pushing all
                           registers on stack during context switch */
+
+  listitem_t listitem; /* participation in ready, suspended, delayed lists */
 } tcb_t;
 
 /* create a handle as pointer type to a tcb
@@ -59,13 +53,14 @@ typedef tcb_t *tcb_handle_t;
 tcb_handle_t
      task_create(taskentrypoint_t entrypoint, void *args, int32_t priority);
 void task_delete(tcb_handle_t task_handle);
+void scheduler_start(void);
 
 #endif /* __ASSEMBLER */
 
 /* assembly offsets. These are required such that we could load values into
  * these symbols within the struct in assembly, as long as we have a reference
  * to where the tcb itself is. */
-#define TCB_CRITICAL_NESTING_OFFSET (28)
+#define TCB_CRITICAL_NESTING_OFFSET (24)
 #define TCB_SAVED_SP_OFFSET         (32)
 
 #ifndef __ASSEMBLER__

@@ -32,6 +32,7 @@
 uintptr_t init_task_stack(char *stack_high,
                           taskentrypoint_t entrypoint,
                           void *args);
+void restore_context(void);
 #endif /* __ASSEMBLER__ */
 
 #ifdef __ASSEMBLER__
@@ -178,7 +179,7 @@ uintptr_t init_task_stack(char *stack_high,
  * (depending the type of exception) in C code. We therefore do not require 2
  * separate save context to differentiate between whether it is an exception
  * or an interrupt. */
-.macro SAVE_CONTEXT
+.macro SAVE_CONTEXT_AND_SWITCH_TO_TRAP_STACK
   SAVE_REGS
   LOAD_TRAP_ARGS
   /* save mepc */
@@ -199,7 +200,6 @@ uintptr_t init_task_stack(char *stack_high,
   mret
 .endm
 
-
-#endif
+#endif /* __ASSEMBLER__ */
 
 #endif /* H_ARCH_RISCV64_SWTCH_H_ */

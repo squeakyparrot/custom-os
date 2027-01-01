@@ -32,7 +32,9 @@ init_task_stack:
   li t1, MSTATUS_MPP
   or t0, t0, t1
   /* flip the mstatus.MPIE bits to 1 such that on mret interrupts will be 
-   * enabled. */
+   * enabled. This is useful as mret is the last instruction we run upon
+   * exiting from a trap / context switch. The hardware will set MIE = MPIE and
+   * then MPIE = 1. */
   ori t0, t0, MSTATUS_MPIE
   /* store the to be mstatus in the correct stack slot */
   sd t0, CONTEXT_MSTATUS_OFFSET(a0)
@@ -41,11 +43,24 @@ init_task_stack:
    * caution: your dumbass should not write to a0, a0 here means the return
    * address of init_task_stack(). we should write to ths a0 slot within the 
    * stack frame of the new task which is slot 10. */
-  sd a2, 10 * REGSIZE_BYTES(sp)
+  sd a2, 10 * REGSIZE_BYTES(a0)
 
   /* yay */
   ret
 
+.globl restore_context
+restore_context:
+  RESTORE_CONTEXT
 
-  
+# Docs 2.1.1.7: trap base must be aligned to a 4 byte boundary
+.balign 4
+.globl trap_entry
+trap_entry:
+  SAVE_CONTEXT_AND_SWITCH_TO_TRAP_STACK
 
+  /* pass the mcause and mepc to the function as args */
+  csrr a0, mcause
+  csrr a1, mepc
+  call machinetrap
+
+  RESTORE_CONTEXT
