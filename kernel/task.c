@@ -128,22 +128,27 @@ void task_add_to_ready_list(tcb_t *tcb) {
   list_insertitem_roundrobin(&(ready_list[tcb->priority]), &(tcb->listitem));
 }
 
-/* selects the next task to be written to currenttcb*/
+/* selects the next task by priority and write it to currenttcb */
 void select_next_task(void) {
+  /* flag for if a non empty ready list is found */
   bool    found = false;
   int32_t priority;
   /* start from the highest priority */
   for (priority = MAX_PRIORITY - 1; priority >= 0; priority--) {
+    /* if its actually got a task in it */
     if (ready_list[priority].count > 0) {
       found = true;
       break;
     }
   }
-  if (found) {
-    currenttcb = list_get_owner_of_next_entry(&(ready_list[priority]));
-  } else {
-    panic("No task was eligible to be selected");
+  if (!found) {
+    /* that means none of the ready lists in all priorities has any task */
+    panic("No task was found to be in the ready state. ");
   }
+  /* now that we have the highest priority that has a task / tasks in it, pick
+   * a task from that list */
+  currenttcb = list_get_owner_of_next_entry(&(ready_list[priority]));
+  /* sanity check */
   if (!currenttcb) {
     panic("Eligible task was round but current TCB is not set");
   }

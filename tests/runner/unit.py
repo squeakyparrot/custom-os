@@ -61,7 +61,7 @@ def main():
 
       # run
       if compile_result.returncode == 0:
-        subprocess.run([str(binary)], check=False)
+        subprocess.run([str(binary)], check=True)
       else:
         print(
           f"[ERROR] Compilation return code {compile_result.returncode},"

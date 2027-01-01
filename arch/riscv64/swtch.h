@@ -178,7 +178,8 @@ void restore_context(void);
 /* unlike FreeRTOS, we are handling mcause triaging and mepc incrementing 
  * (depending the type of exception) in C code. We therefore do not require 2
  * separate save context to differentiate between whether it is an exception
- * or an interrupt. */
+ * or an interrupt.
+ * after complete, a0 is mecuase and a1 is mepc */
 .macro SAVE_CONTEXT_AND_SWITCH_TO_TRAP_STACK
   SAVE_REGS
   LOAD_TRAP_ARGS

@@ -28,8 +28,19 @@ cases:
     title: Sorted List Insertion
     requirements:
       - LIST-002.5
+      - LIST-002.6
 
   - id: TC-LIST-005
     title: Round-robin List Insertion
     requirements:
-      - LIST-002.6
+      - LIST-002.7
+
+  - id: TC-LIST-006
+    title: List item removal
+    requirements:
+      - LIST-003
+      - LIST-003.1
+      - LIST-003.2
+      - LIST-003.3
+      - LIST-003.4
+      - LIST-003.5

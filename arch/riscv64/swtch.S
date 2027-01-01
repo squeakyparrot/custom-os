@@ -58,9 +58,7 @@ restore_context:
 trap_entry:
   SAVE_CONTEXT_AND_SWITCH_TO_TRAP_STACK
 
-  /* pass the mcause and mepc to the function as args */
-  csrr a0, mcause
-  csrr a1, mepc
+  /* a0 is already mcause, a1 is already mepc */
   call machinetrap
 
   RESTORE_CONTEXT

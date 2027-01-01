@@ -66,10 +66,12 @@ void tc_list_004(void) {
   listitem_init(&itemB);
   listitem_init(&itemC);
 
-  /* insert out of order with ascending sorting values */
-  list_insertitem_sorted(&list, &itemC, 3);
+  /* insert out of order with a pair having identical sorting values and another
+   * one being larger. New items with identical sorting values as existing items
+   * shall be inserted after them. */
+  list_insertitem_sorted(&list, &itemC, 2);
   list_insertitem_sorted(&list, &itemA, 1);
-  list_insertitem_sorted(&list, &itemB, 2);
+  list_insertitem_sorted(&list, &itemB, 1);
 
   /* check if list is S A B C S */
   TEST_ASSERT_EQUAL_PTR(&itemA, list.sentinel.next);
@@ -113,6 +115,43 @@ void tc_list_005(void) {
   TEST_ASSERT_EQUAL_PTR(&list.sentinel, itemC.next);
 }
 
+void tc_list_006(void) {
+  /* init a list */
+  list_t list;
+  list_init(&list);
+
+  /* capture the state of the list after init */
+  list_t list_afterinit = list;
+
+  /* init 2 items */
+  listitem_t itemA, itemB;
+  listitem_init(&itemA);
+  listitem_init(&itemB);
+
+  /* insert the item into list */
+  list_insertitem_sorted(&list, &itemA, 1);
+  list_insertitem_sorted(&list, &itemB, 1);
+
+  /* move the index ourselves to B */
+  list.index = &(itemB);
+
+  /* remove B. returning correct (subtracted) new number of items? */
+  int32_t numafter = list_removeitem(&(itemB));
+  TEST_ASSERT_EQUAL_INT(1, numafter);
+
+  /* no longer referencing previous list? */
+  TEST_ASSERT_EQUAL_PTR(NULL, itemB.container);
+
+  /* list index pointing to A? */
+  TEST_ASSERT_EQUAL_PTR(list.index, &(itemA));
+
+  /* remove A as well so theres nothing left */
+  numafter = list_removeitem(&(itemA));
+
+  /* is the list after removal essentially the fresh list after init? */
+  TEST_ASSERT_EQUAL_MEMORY(&list_afterinit, &list, sizeof(list));
+}
+
 /* Unity /////////////////////////////////////////////////////// */
 
 void setUp(void) { /* Unity Setup */ }
@@ -127,6 +166,7 @@ int32_t main(void) {
   RUN_TEST(tc_list_003);
   RUN_TEST(tc_list_004);
   RUN_TEST(tc_list_005);
+  RUN_TEST(tc_list_006);
 
   return UNITY_END();
 }

@@ -5,6 +5,8 @@
 This is a bare-metal kernel targeting the QEMU RISC-V virt platform with the privilege extension enabled.  
 The kernel plans to support 1 execution core and up to 8 independent execution contexts.
 
+Bidirectionally traceable? Scoped? Precise requirements? Automated testing? 
+
 ## DEMO
 At the current stage, a periodic interrupt of timer interrupts every **0.1s** is printed via UART onto the terminal:
 ```

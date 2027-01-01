@@ -17,14 +17,22 @@ The tests should then be automated using trace buffers and asserting the event s
 | LIST-002 | The list module shall provide an interface to initialise an item supplied by the caller. |
 | LIST-002.1 | Upon initialisation, the list item shall be unlinked (does not belong to any list). |
 | LIST-002.2 | The list module shall support inserting an unlinked item into a list.
-| LIST-002.3 | Upon successful insertion, the item count of the list should increment by 1. |
-| LIST-002.4 | Upon successful insertion, the inserted item should contain a reference to its containing list. |
+| LIST-002.3 | Upon successful insertion, the item count of the list shall increment by 1. |
+| LIST-002.4 | Upon successful insertion, the inserted item shall contain a reference to its containing list. |
 | LIST-002.5 | Upon sorted insertion, the order of the item sorting values shall be maintained in ascending order. |
-| LIST-002.6 | Upon round-robin insertion, the item shall oreserve the round-robin order of existing items by inserting immediately before the current travel index. |
+| LIST-002.6 | Upon sorted insertion, the new item shall be inserted after all existing items with a smaller or equal sorting value. |
+| LIST-002.7 | Upon round-robin insertion, the round-robin traversal order of existing items shall be preserved. |
 | LIST-003 | The list module shall provide an interface to remove an item supplied by the caller from a list. |
-| LIST-003.1 | Upon successful removal, the item count of the list should decrement by 1.  |
-| LIST-003.2 | Upon successful removal, the inserted item should no longer reference its  previous containing list. |
-| LIST-003.3 | Upon removal, the list module should return the number of remaining items. |
+| LIST-003.1 | Upon successful removal, the item count of the list shall decrement by 1.  |
+| LIST-003.2 | Upon successful removal, the removed item shall no longer reference its previous containing list. |
+| LIST-003.3 | Upon successful removal, the list module shall return the number of remaining items. |
+| LIST-003.4 | If the item removed is also the list index, the index shall retreat by 1 such that subsequent round robin calls will select the successor of the removed item in traversal order. |
+| LIST-003.5 | Upon removal of the last item, the list shall baheva equivalently to an initialised empty list. |
+| LIST-004 | The list module shall support round robin traversal of a non-empty list. |
+| LIST-004.1 | The first traversal of a non-empty list shall return the owner of the first item of the list. |
+| LIST-004.2 | Each subsequent traversal shall return the owner of the next item on the list in traversal order. |
+| LIST-004.3 | Upon reaching the last item, the next item traversed shall wrap around to the first item. |
+
 
 > [!WARNING]
 > The below requirements currently do not have an associated unit or integration test. They are to be rewritten. 

@@ -7,30 +7,7 @@ Say there are 2 tasks, A and B. They each have their own stack.
 
 Now if task A is midway executing and we interrupt it by ``kernelvec.S`` then ``machinetrap``, the flow is
 
-```mermaid
-flowchart
-    a["Task A"] --> intr[Timer Interrupt?]
-    intr --> b["kernelvec.S"]
-    b --> c["machinetrap()"]
-    c --> d["yield()"]
-    d --> e["sched()"]
-    e --> f["swtch.S"]
-    f --> g["scheduler"]
-    g --> h["swtch.S"]
-```
-
-we then have
-```mermaid
-block
-  block
-    columns 5
-    a["Task A frame"]:5
-    b["kernelvec.S saved regs"]:5
-    c["machinetrap() frame"]:5
-    d["yield() frame"]:5
-    e["sched() frame"]:5
-  end
-```
+Timer Interrupt / Task A Exception -> Trap handler -> Save regs, mstatus, mepc on the stack, and then sp after saving all of the above onto A's tcb -> Switch to trap stack -> select next task e.g. currenttcb=B -> load sp from B's tcb -> restore mstatus mepc and regs, mret -> Task B 
 
 ## Each task has their own msatus
 To protect the critical section, each task must decide if they would like mstatus.MIE to be enabled or disabled themselves. 
